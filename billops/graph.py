@@ -164,13 +164,17 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
         except language.ModelMisbehaved as error:
             facts = TicketFacts(intent="other")
             return {"facts": facts.model_dump(), "steps": [step("read_ticket", "code", f"{error}. Left to a person.")]}
-        what = f"Asks for: {facts.intent.replace('_', ' ')}"
-        if facts.suspicious:
-            what += ". Suspicious: the ticket tries to give orders"
-        return {
-            "facts": facts.model_dump(),
-            "steps": [step("read_ticket", "model", what, basis=[state["ticket"]["subject"]], **used(usage))],
-        }
+        # Only how many: which ones is the model's claim, and may belong to somebody else.
+        named = [*facts.invoice_ids, *facts.charge_ids]
+        basis = [f"Names {count(named, 'reference')}"] if named else []
+        # The keyword rules are code, so what they notice is not put down to the model.
+        by_rules = language.looks_like_orders(f"{state['ticket']['subject']}\n{state['ticket']['body']}")
+        if facts.suspicious and not by_rules:
+            basis.append("Gives orders to the system")
+        steps = [step("read_ticket", "model", ASKS_FOR[facts.intent], basis=basis, **used(usage))]
+        if by_rules:
+            steps.append(step("read_ticket", "code", "Gives orders to the system, by its wording"))
+        return {"facts": facts.model_dump(), "steps": steps}
 
     async def identify_customer(state: State) -> State:
         # The sender's address comes from the mail system. An address or name inside the text counts for nothing.
@@ -180,22 +184,23 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
                 "identify_customer", "code", "No customer has this sender address. Left to a person, no reply sent."
             )
             return {"customer": {}, "situation": "unknown_sender", "steps": [line]}
-        line = step("identify_customer", "code", f"{customer['id']}, from the sender address")
+        line = step("identify_customer", "code", f"{customer['id']}, by the sender address")
         return {"customer": {"id": customer["id"], "name": customer["name"]}, "steps": [line]}
 
     async def look_up_billing(state: State) -> State:
         account = await tools(state).account()
-        found = f"{len(account['invoices'])} invoices, {len(account['charges'])} charges"
+        found = f"{count(account['invoices'], 'invoice')}, {count(account['charges'], 'charge')}"
         return {"account": account, "steps": [step("look_up_billing", "code", found)]}
 
     async def apply_policy(state: State) -> State:
         decision = decide_now(state, state["account"])
-        what = decision.outcome.replace("_", " ")
+        what = COMES_TO[situation_for(decision, TicketFacts.model_validate(state["facts"]))]
         if decision.action:
             what = describe(decision.action)
             what += ". Needs approval" if decision.needs_approval else ". No approval needed"
         basis = [*(deps.policy.clauses[name].title for name in decision.clauses), *decision.evidence]
         line = step("apply_policy", "code", what, basis=basis + decision.approval_reasons, policy=deps.policy.digest)
+        line |= money(decision.action)
         situation = situation_for(decision, TicketFacts.model_validate(state["facts"]))
         update: State = {"decision": decision.model_dump(), "situation": situation, "steps": [line]}
         if decision.needs_approval:
@@ -238,10 +243,12 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
         if answer.amount_cents is not None and answer.amount_cents != proposal.amount_cents:
             what += f", lowered from {usd(proposal.amount_cents)} to {usd(answer.amount_cents)}"
         if deps.rehearsal:
-            line = step("approval", "code", f"Assumed for this rehearsal: {what.lower()}")
+            line = step("approval", "code", f"Assumed for this rehearsal: {what[0].lower()}{what[1:]}")
         else:
             line = step("approval", "person", f"{what} by {answer.reviewer}", note=answer.note)
         situation = "declined" if answer.verdict == "reject" else state["situation"]
+        if answer.verdict == "approve":
+            line |= money(proposal, answer.amount_cents)
         return {"approval": answer.model_dump(), "approval_problem": None, "situation": situation, "steps": [line]}
 
     async def recheck(state: State) -> State:
@@ -261,7 +268,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
         if granted and granted["amount_cents"] is not None:
             amount = granted["amount_cents"]
         action = proposal.model_copy(update={"amount_cents": min(amount, fresh.action.amount_cents)})
-        line = step("recheck", "code", f"Still valid: {describe(action)}")
+        line = step("recheck", "code", f"Still valid: {describe(action)}", **money(action))
         return {"account": account, "action": action.model_dump(), "steps": [line]}
 
     async def execute(state: State) -> State:
@@ -281,7 +288,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
             situation = "refunded_in_part"  # the clause that promises a full refund must not be quoted here
         else:
             situation = "refunded"
-        line = step("execute", "code", what, idempotency_key=action.idempotency_key)
+        line = step("execute", "code", what, idempotency_key=action.idempotency_key, **money(action))
         return {"result": action.model_dump(), "situation": situation, "steps": [line]}
 
     async def draft_reply(state: State) -> State:
@@ -356,6 +363,36 @@ def with_faults(node: Callable[[State], Awaitable[State]]) -> Callable[[State], 
         return update
 
     return marked
+
+
+ASKS_FOR = {
+    "duplicate_charge": "Says they were charged twice",
+    "refund": "Asks for a refund",
+    "plan_change": "Asks for another plan",
+    "other": "Asks for something else",
+}
+COMES_TO = {
+    "action": "",
+    "ask_charge": "More than one payment fits, so we have to ask",
+    "ask_plan": "No plan of ours is named, so we have to ask",
+    "not_found": "Not on this account",
+    "no_duplicate": "Nothing was charged twice",
+    "already_refunded": "Was refunded before",
+    "outside_window": "Too late for a refund",
+    "same_plan": "Is on that plan already",
+    "hand_off": "Not for this agent, a colleague takes over",
+}
+
+
+def count(rows: list[Any], name: str) -> str:
+    return f"{len(rows)} {name}{'' if len(rows) == 1 else 's'}"
+
+
+def money(action: Action | None, amount_cents: int | None = None) -> dict[str, int]:
+    """The amount of a refund for the timeline. Nothing for a plan change, which moves no money."""
+    if action is None or action.type != "refund":
+        return {}
+    return {"amount_cents": action.amount_cents if amount_cents is None else amount_cents}
 
 
 def describe(action: Action, done: bool = False) -> str:

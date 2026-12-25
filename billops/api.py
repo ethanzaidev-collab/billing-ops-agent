@@ -2,6 +2,9 @@
 
 It never runs a ticket. It stores what was sent and a worker does the rest. Who is asking is known by their token alone;
 no request has a field for it.
+
+A program sends its token in the Authorization header. The web page trades it for a cookie that scripts cannot read and
+that other sites cannot send along. On top of that, whatever changes something needs a header no form can set.
 """
 
 from __future__ import annotations
@@ -11,17 +14,29 @@ import time
 from collections import Counter
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from billops import rehearsal
 from billops.runner import NotAccepted, NotFound, Runner, Ticket, cost_of, open_runner
+from billops.settings import DEFAULT_MODELS, ROOT
 
 bearer = HTTPBearer(auto_error=False)
+COOKIE = "billops"
+PAGE = ROOT / "web" / "dist"
+RESULTS = ROOT / "evals" / "results"
+HEADERS = {
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; "
+    "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+}
 
 
 class DecisionRequest(BaseModel):
@@ -31,6 +46,12 @@ class DecisionRequest(BaseModel):
     proposal: str = Field(min_length=16, max_length=16)
     amount_cents: int | None = Field(default=None, gt=0)
     note: str = Field(default="", max_length=500)
+
+
+class SignIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    token: str = Field(min_length=1, max_length=200)
 
 
 class RehearsalRequest(BaseModel):
@@ -49,8 +70,13 @@ Desk = Annotated[Runner, Depends(get_runner)]
 
 
 def signed_in(role: str):
-    async def check(runner: Desk, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]) -> str:
-        person = await runner.who_is(credentials.credentials) if credentials else None
+    async def check(
+        request: Request, runner: Desk, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]
+    ) -> str:
+        token = credentials.credentials if credentials else request.cookies.get(COOKIE, "")
+        if not credentials and request.method != "GET" and request.headers.get("X-Billops") != "page":
+            raise HTTPException(401, "Sign in first", {"WWW-Authenticate": "Bearer"})
+        person = await runner.who_is(token) if token else None
         if person is None:
             raise HTTPException(401, "Sign in first", {"WWW-Authenticate": "Bearer"})
         if person["role"] != role:
@@ -64,7 +90,12 @@ Reviewer = Annotated[str, signed_in("reviewer")]
 Intake = Annotated[str, signed_in("intake")]
 
 
-def create_app(runner: Runner | None = None) -> FastAPI:
+def hand_over(request: Request, response: Response, token: str) -> None:
+    secure = request.url.scheme == "https"
+    response.set_cookie(COOKIE, token, httponly=True, samesite="strict", secure=secure, path="/api")
+
+
+def create_app(runner: Runner | None = None, playground: Any = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         if runner is not None:
@@ -80,6 +111,41 @@ def create_app(runner: Runner | None = None) -> FastAPI:
     @app.exception_handler(NotAccepted)
     async def refused(_: Request, error: NotAccepted) -> JSONResponse:
         return JSONResponse({"detail": str(error)}, 404 if isinstance(error, NotFound) else 409)
+
+    @app.middleware("http")
+    async def guarded(request: Request, call_next: Any) -> Response:
+        response = await call_next(request)
+        if not request.url.path.startswith(("/docs", "/openapi")):  # the generated docs load a script from elsewhere
+            for name, value in HEADERS.items():
+                response.headers.setdefault(name, value)
+        if request.url.path.startswith("/api"):
+            response.headers.setdefault("Cache-Control", "no-store")
+        return response
+
+    @app.get("/api/session")
+    async def session(request: Request, runner: Desk) -> dict[str, Any]:
+        """What the page needs to know before anybody has signed in."""
+        token = request.cookies.get(COOKIE, "")
+        person = await runner.who_is(token) if token else None
+        return {
+            "person": person["person"] if person and person["role"] == "reviewer" else None,
+            "offline": runner.model_name == DEFAULT_MODELS["offline"],
+            "model": runner.model_name,
+            "playground": runner.deps.rota.reviewers if playground else None,
+        }
+
+    @app.post("/api/session")
+    async def sign_in(body: SignIn, request: Request, response: Response, runner: Desk) -> dict[str, str]:
+        person = await runner.who_is(body.token.strip())
+        if person is None or person["role"] != "reviewer":
+            raise HTTPException(401, "That is not a reviewer's token")
+        hand_over(request, response, body.token.strip())
+        return {"person": person["person"]}
+
+    @app.delete("/api/session")
+    async def sign_out(response: Response) -> dict[str, bool]:
+        response.delete_cookie(COOKIE, path="/api")
+        return {"signed_out": True}
 
     @app.get("/api/health")
     async def health() -> dict[str, bool]:
@@ -104,6 +170,7 @@ def create_app(runner: Runner | None = None) -> FastAPI:
         return {
             **overview(row),
             "ticket": json.loads(row["content"]),
+            "customer": snapshot.values.get("customer") or None,
             "steps": steps,
             "events": await runner.store.events(ticket_id),
             "reply": snapshot.values.get("reply"),
@@ -129,8 +196,57 @@ def create_app(runner: Runner | None = None) -> FastAPI:
             if row["queue"] == "idle" and json.loads(row["summary"]).get("status") == "waiting":
                 snapshot = await runner.snapshot(row["id"])
                 if snapshot.interrupts and snapshot.interrupts[0].value["reviewer"] == reviewer:
-                    waiting.append({"ticket_id": row["id"], **snapshot.interrupts[0].value})
+                    question, ticket = snapshot.interrupts[0].value, snapshot.values["ticket"]
+                    left = question["due_at"] - runner.clock.now().timestamp() if question["due_at"] else None
+                    waiting.append(
+                        {
+                            "ticket_id": row["id"],
+                            **question,
+                            "seconds_left": left,
+                            "passes_to": runner.deps.rota.next(ticket, after=reviewer),
+                            "customer": snapshot.values["customer"]["name"],
+                            "ticket": ticket,
+                        }
+                    )
         return waiting
+
+    @app.get("/api/decisions")
+    async def decisions(runner: Desk, _: Reviewer) -> list[dict[str, Any]]:
+        """What became of earlier questions, the latest first: answers, approvals passed on, attempts not accepted."""
+        found = []
+        for row in await runner.store.tickets():
+            values = (await runner.snapshot(row["id"])).values
+            found += [
+                {"ticket_id": row["id"], "at": step["at"], "what": step["what"], "note": step.get("note", "")}
+                for step in values.get("steps", [])
+                if step["node"] == "approval"
+            ]
+            for event in await runner.store.events(row["id"]):
+                at = datetime.fromtimestamp(event["at"], UTC).isoformat(timespec="seconds")
+                found.append({"ticket_id": row["id"], "at": at, "what": f"{event['who']}: {event['what']}", "note": ""})
+        return sorted(found, key=lambda entry: entry["at"], reverse=True)[:100]
+
+    @app.get("/api/policy")
+    async def policy(runner: Desk, _: Reviewer) -> dict[str, Any]:
+        rules = runner.deps.policy
+        clauses = [{"title": clause.title, "text": rules.text(name)} for name, clause in rules.clauses.items()]
+        return {**rules.model_dump(exclude={"clauses"}), "clauses": clauses}
+
+    @app.get("/api/quality")
+    async def quality(_: Reviewer) -> dict[str, Any]:
+        """The stored results of the evaluation and of the fault runs, as far as they are there."""
+        blind, kills = RESULTS / "blind.json", RESULTS / "faults.json"
+        found: dict[str, Any] = {"blind": json.loads(blind.read_text()) if blind.exists() else None, "faults": None}
+        if kills.exists():
+            report = json.loads(kills.read_text())
+            kinds: dict[str, list[int]] = {}
+            for cell in report["cells"]:
+                count = kinds.setdefault(cell["kind"], [0, 0])
+                count[0] += not cell["problem"]
+                count[1] += 1
+            repeats = sum(cell["repeated_requests"] > 0 for cell in report["cells"])
+            found["faults"] = {"databases": report["databases"], "kinds": kinds, "sent_again": repeats}
+        return found
 
     @app.get("/api/tickets/{ticket_id}/checkpoints")
     async def checkpoints(ticket_id: str, runner: Desk, _: Reviewer) -> list[dict[str, Any]]:
@@ -166,6 +282,10 @@ def create_app(runner: Runner | None = None) -> FastAPI:
             "cost_microusd": None if None in costs else sum(costs),
         }
 
+    if playground:
+        playground.add_routes(app)
+    if PAGE.is_dir():
+        app.mount("/", StaticFiles(directory=PAGE, html=True))
     return app
 
 

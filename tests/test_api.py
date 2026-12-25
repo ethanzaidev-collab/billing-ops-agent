@@ -7,14 +7,15 @@ import pytest
 from fastapi.routing import APIRoute
 
 from billops.api import create_app
+from billops.playground import Playground
 from tests.conftest import REVIEWER, SECOND
 
 
-def visit(bench, scenario):
+def visit(bench, scenario, playground=None):
     """Runs `scenario(client, runner, tokens)` against the interface in memory."""
 
     async def go(runner):
-        app = create_app(runner)
+        app = create_app(runner, playground)
         app.state.runner = runner
         tokens = {
             "dana": await runner.issue_token(REVIEWER),
@@ -29,16 +30,26 @@ def visit(bench, scenario):
     return bench.run(go)
 
 
+def nothing_started() -> Playground:
+    return Playground({}, "http://world", [])
+
+
+PUBLIC = {"/api/health", "/api/session", "/api/playground/sign-in"}
 ROUTES = sorted(
     (method, route.path)
-    for route in create_app().routes
-    if isinstance(route, APIRoute) and route.path != "/api/health"
+    for route in create_app(playground=nothing_started()).routes
+    if isinstance(route, APIRoute) and route.path not in PUBLIC
     for method in route.methods
 )
 
 
 def test_the_walk_covers_the_interface():
-    assert len(ROUTES) == 11
+    assert len(ROUTES) == 18
+
+
+def test_a_real_installation_has_no_playground():
+    paths = {route.path for route in create_app().routes if isinstance(route, APIRoute)}
+    assert not [path for path in paths if "playground" in path]
 
 
 @pytest.mark.parametrize(("method", "path"), ROUTES)
@@ -56,7 +67,11 @@ def test_every_route_wants_the_right_token(bench, method, path):
         assert (await client.request(method, address, headers=tokens[right])).status_code not in (401, 403, 500)
         assert await runner.store.tickets() == []
 
-    visit(bench, scenario)
+    if path == "/api/playground":
+        pytest.skip("needs the outside world on a port")
+    playground = nothing_started()
+    playground.start_worker = lambda crash_at="": None
+    visit(bench, scenario, playground)
 
 
 def test_from_ticket_to_refund_over_http(bench, tickets):
@@ -129,3 +144,64 @@ def test_checkpoints_and_a_rehearsal_over_http(bench, tickets):
 
     visit(bench, scenario)
     assert bench.refunds() == []
+
+
+# The page ------------------------------------------------------------------------------------------------------------
+
+PAGE = {"X-Billops": "page"}
+
+
+def test_signing_in_on_the_page(bench, tickets):
+    async def scenario(client, runner, tokens):
+        token = tokens["dana"]["Authorization"].removeprefix("Bearer ")
+        assert (await client.get("/api/session")).json()["person"] is None
+        for wrong in ("bo_guess", tokens["intake"]["Authorization"].removeprefix("Bearer ")):
+            assert (await client.post("/api/session", json={"token": wrong})).status_code == 401
+        answer = await client.post("/api/session", json={"token": token})
+        cookie = answer.headers["set-cookie"].lower()
+        assert "httponly" in cookie
+        assert "samesite=strict" in cookie
+        assert token not in answer.text
+
+        # From here on the client has the cookie and nothing else.
+        assert (await client.get("/api/session")).json()["person"] == REVIEWER
+        assert (await client.get("/api/tickets")).status_code == 200
+        await runner.submit(tickets["T-1002"])
+        [mine] = (await client.get("/api/approvals")).json()
+        assert (mine["customer"], mine["passes_to"]) == ("Nora Hale", SECOND)
+        assert 23 * 3600 < mine["seconds_left"] <= 24 * 3600
+        body = {"verdict": "reject", "proposal": mine["proposal"]}
+        # Another site could make the browser send the cookie along at most, never this header.
+        assert (await client.post("/api/tickets/T-1002/decision", json=body)).status_code == 401
+        assert (await client.post("/api/tickets/T-1002/decision", json=body, headers=PAGE)).status_code == 202
+        await runner.drain()
+        [entry] = (await client.get("/api/decisions")).json()
+        assert entry["what"] == f"Rejected by {REVIEWER}"
+
+        await client.request("DELETE", "/api/session")
+        assert (await client.get("/api/tickets")).status_code == 401
+
+    visit(bench, scenario)
+
+
+def test_the_page_may_load_nothing_from_elsewhere(bench):
+    async def scenario(client, runner, tokens):
+        answer = await client.get("/api/health")
+        policy = answer.headers["content-security-policy"]
+        assert "default-src 'none'" in policy
+        assert "unsafe" not in policy
+        assert "http" not in policy
+        assert answer.headers["x-content-type-options"] == "nosniff"
+
+    visit(bench, scenario)
+
+
+def test_playground_sign_in_only_from_the_page_and_only_for_reviewers(bench):
+    async def scenario(client, runner, tokens):
+        address = "/api/playground/sign-in"
+        assert (await client.post(address, json={"person": REVIEWER})).status_code == 401
+        assert (await client.post(address, json={"person": "x@y.example"}, headers=PAGE)).status_code == 409
+        assert (await client.post(address, json={"person": REVIEWER}, headers=PAGE)).status_code == 200
+        assert (await client.get("/api/tickets")).status_code == 200
+
+    visit(bench, scenario, nothing_started())

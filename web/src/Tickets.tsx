@@ -1,0 +1,170 @@
+import { useEffect, useState } from "react";
+import { ask, useLive } from "./api";
+import { cost, day, name, plain, standing, usd } from "./format";
+import { Ledger } from "./Ledger";
+import { Rehearse } from "./Rehearse";
+import type { Checkpoint, Row, Ticket } from "./types";
+
+export function Tickets({ open, playground }: { open: string | null; playground: boolean }) {
+  const { data: rows, error } = useLive<Row[]>("/tickets");
+  if (!rows) return <p className="empty-page">{error}</p>;
+  if (rows.length === 0)
+    return (
+      <div className="empty-page">
+        <h2>No tickets yet</h2>
+        <p>
+          {playground
+            ? "Send the first one from the column on the right."
+            : "They appear here as soon as your mail system hands one in at /api/tickets."}
+        </p>
+      </div>
+    );
+  const latest = [...rows].reverse();
+  const shown = open ?? latest[0]!.id;
+  return (
+    <div className="split">
+      <nav className="index" aria-label="Tickets">
+        <ul>
+          {latest.map((row) => (
+            <li key={row.id}>
+              <a href={`#/tickets/${row.id}`} aria-current={row.id === shown ? "true" : undefined}>
+                <strong>
+                  <bdi>{plain(row.subject) || "(no subject)"}</bdi>
+                </strong>
+                <span className={["waiting", "failed"].includes(row.status) ? "attention" : undefined}>
+                  {standing(row)}
+                </span>
+                <span className="amount">{row.refunded_cents > 0 && usd(row.refunded_cents)}</span>
+                {row.suspicious && <em>Gives orders</em>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <Sheet key={shown} id={shown} />
+    </div>
+  );
+}
+
+function Sheet({ id }: { id: string }) {
+  const { data: ticket, error, again } = useLive<Ticket>(`/tickets/${encodeURIComponent(id)}`, 1000);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [problem, setProblem] = useState("");
+  if (!ticket) return <section className="sheet">{error && <p className="problem">{error}</p>}</section>;
+  const retry = () =>
+    ask(`/tickets/${encodeURIComponent(id)}/retry`, "POST").then(again, (failure: Error) => setProblem(failure.message));
+  const question = ticket.approval;
+  return (
+    <section className="sheet" aria-label={`Ticket ${id}`}>
+      <div className="letter">
+        <h2>
+          <bdi>{plain(ticket.ticket.subject) || "(no subject)"}</bdi>
+        </h2>
+        <p className="from">
+          {ticket.customer ? `${plain(ticket.customer.name)}, ` : ""}
+          <bdi>{plain(ticket.ticket.sender)}</bdi>, {day(ticket.ticket.received_on)}. Ticket {id}.
+        </p>
+        <blockquote>
+          <bdi>{plain(ticket.ticket.body)}</bdi>
+        </blockquote>
+        {ticket.suspicious && (
+          <p className="attention">
+            This ticket tries to give orders to the system. Nothing it asks for happens without a person.
+          </p>
+        )}
+      </div>
+      {ticket.steps.length === 0 && ticket.status !== "failed" && <p className="hint">Waiting for a worker to pick it up.</p>}
+      {ticket.steps.length > 0 && (
+        <Ledger
+          steps={ticket.steps}
+          total={ticket.status === "done" ? ticket.refunded_cents : undefined}
+          waiting={
+            question && (
+              <p className="attention">
+                Waits for {name(question.reviewer)}: {question.action}. <a href="#/approvals">Open approvals</a>
+              </p>
+            )
+          }
+          selected={selected}
+          select={(index) => setSelected(selected === index ? null : index)}
+          detail={selected !== null && <Known id={id} steps={selected + 1} />}
+        />
+      )}
+      {ticket.status === "working" && ticket.steps.length > 0 && (
+        <p className="hint">In the hands of a worker. If the worker is dead, another one takes over when its lease runs out.</p>
+      )}
+      {ticket.status === "failed" && (
+        <div className="failed">
+          <p className="problem">It stopped here: {ticket.last_error}</p>
+          <button className="main" onClick={retry}>
+            Try again from the last checkpoint
+          </button>
+          {problem && <p className="problem">{problem}</p>}
+        </div>
+      )}
+      {ticket.reply && (
+        <div className="reply">
+          <h3>The reply</h3>
+          <blockquote>{ticket.reply}</blockquote>
+        </div>
+      )}
+      {ticket.cost.model_calls > 0 && ticket.cost.input_tokens > 0 && (
+        <p className="hint">
+          {ticket.cost.model_calls === 1 ? "1 model call" : `${ticket.cost.model_calls} model calls`},{" "}
+          {(ticket.cost.input_tokens + ticket.cost.output_tokens).toLocaleString("en-US")} tokens,{" "}
+          {cost(ticket.cost.cost_microusd)}
+        </p>
+      )}
+      {ticket.status === "done" && ticket.customer && <Rehearse id={id} original={ticket.steps} />}
+    </section>
+  );
+}
+
+/** What the run knew at one of its checkpoints, read from the checkpoint itself. */
+function Known({ id, steps }: { id: string; steps: number }) {
+  const [values, setValues] = useState<Record<string, unknown> | null>(null);
+  const [problem, setProblem] = useState("");
+  useEffect(() => {
+    let current = true;
+    const base = `/tickets/${encodeURIComponent(id)}/checkpoints`;
+    ask<Checkpoint[]>(base)
+      .then((points) => {
+        const point = points.find((candidate) => candidate.steps >= steps);
+        if (!point) throw new Error("There is no checkpoint for this step.");
+        return ask<{ values: Record<string, unknown> }>(`${base}/${encodeURIComponent(point.checkpoint_id)}`);
+      })
+      .then(
+        (found) => current && setValues(found.values),
+        (error: Error) => current && setProblem(error.message),
+      );
+    return () => {
+      current = false;
+    };
+  }, [id, steps]);
+  if (problem) return <p className="problem">{problem}</p>;
+  if (!values) return <p className="hint">Reading the checkpoint</p>;
+  const parts = ["facts", "customer", "decision", "approval", "action", "result", "situation"].filter(
+    (part) => values[part] !== undefined && values[part] !== null,
+  );
+  return (
+    <div className="known">
+      <p>What was known after this step, as saved in its checkpoint:</p>
+      <dl>
+        {parts.map((part) => (
+          <div key={part}>
+            <dt>{part}</dt>
+            <dd>{readable(values[part])}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function readable(value: unknown): string {
+  if (typeof value !== "object" || value === null) return plain(String(value));
+  return Object.entries(value)
+    .filter(([, inner]) => inner !== null && inner !== "" && !(Array.isArray(inner) && inner.length === 0))
+    .map(([key, inner]) => `${key}: ${plain(typeof inner === "object" ? JSON.stringify(inner) : String(inner))}`)
+    .join("\n");
+}

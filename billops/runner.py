@@ -27,7 +27,7 @@ from billops.graph import SYSTEM, ApprovalAnswer, Deps, approval_problem, build_
 from billops.models import ModelRefused, ModelUnavailable, Price, make_model
 from billops.policy import Policy
 from billops.reviewers import Rota, new_token, same_person, token_hash
-from billops.settings import Settings
+from billops.settings import DEFAULT_MODELS, Settings
 from billops.store import Claim, Store, open_store, ticket_thread
 from billops.tools import ProviderUnavailable, ToolRefused, World
 
@@ -71,12 +71,21 @@ class LeaseLost(Exception):
 
 
 class Runner:
-    def __init__(self, deps: Deps, store: Store, clock: Clock, lease_seconds: float = 30, demo_clock: bool = False):
+    def __init__(
+        self,
+        deps: Deps,
+        store: Store,
+        clock: Clock,
+        lease_seconds: float = 30,
+        demo_clock: bool = False,
+        model_name: str = DEFAULT_MODELS["offline"],
+    ):
         self.deps = replace(deps, now=clock.now)
         self.store = store
         self.clock = clock
         self.lease_seconds = lease_seconds
         self.demo_clock = demo_clock
+        self.model_name = model_name
         self.graph = build_graph(self.deps, store.checkpointer)
 
     # Looking ---------------------------------------------------------------------------------------------------------
@@ -115,9 +124,12 @@ class Runner:
 
     # Working ---------------------------------------------------------------------------------------------------------
 
-    async def _claim(self, ticket_id: str | None = None) -> Claim | None:
+    async def read_clock(self) -> None:
         if self.demo_clock:
             self.clock.offset = timedelta(seconds=float(await self.store.setting("clock_offset_seconds", "0")))
+
+    async def _claim(self, ticket_id: str | None = None) -> Claim | None:
+        await self.read_clock()
         return await self.store.claim(self.lease_seconds, self.clock.now().timestamp(), ticket_id)
 
     async def work_on_one(self, ticket_id: str | None = None) -> bool:
@@ -344,4 +356,4 @@ async def open_runner(settings: Settings | None = None) -> AsyncIterator[Runner]
             rota=Rota.load(),
             price=Price.of(settings.model),
         )
-        yield Runner(deps, store, Clock(), settings.lease_seconds, settings.demo_clock)
+        yield Runner(deps, store, Clock(), settings.lease_seconds, settings.demo_clock, settings.model)

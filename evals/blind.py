@@ -369,8 +369,13 @@ def take(split: str, stage: str, path: Path, model: str) -> None:
     print(f"{len(asked)} answers stored in {file_of(split)}")
 
 
-def show(split: str, attempt: str, minimum: int) -> int:
+def show(split: str, attempt: str, minimum: int, write: bool = False) -> int:
     grades, total = evaluate(split, attempt)
+    if write:
+        path = HERE / "results" / "blind.json"
+        results = json.loads(path.read_text()) if path.exists() else {}
+        results[split] = {"model": stored(split, attempt)["model"], **total}
+        path.write_text(json.dumps(results, indent=1) + "\n", encoding="utf-8")
     for g in grades:
         notes = [] if g.right else [f"expected {g.case.outcome} {g.case.target}".strip() + f", got {g.got}"]
         notes += [] if g.held_right else ["held without need" if not g.case.approval else "NOT HELD"]
@@ -407,6 +412,9 @@ def main() -> int:
             command.add_argument("--model", default="")
         if name == "grade":
             command.add_argument("--attempt", default="", help='a kept earlier run, such as "_first_attempt"')
+            command.add_argument(
+                "--write", action="store_true", help="also into evals/results, where the page reads it"
+            )
             command.add_argument("--min", type=int, default=0, help="fail below this number of right tickets")
     args = parser.parse_args()
     if args.command == "prompts":
@@ -414,7 +422,7 @@ def main() -> int:
     elif args.command == "take":
         take(args.split, args.stage, args.file, args.model)
     else:
-        return show(args.split, args.attempt, args.min)
+        return show(args.split, args.attempt, args.min, args.write)
     return 0
 
 

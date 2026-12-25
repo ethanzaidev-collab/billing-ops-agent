@@ -79,6 +79,7 @@ def outline(snapshot: StateSnapshot) -> dict[str, Any]:
         "checkpoint_id": checkpoint_id(snapshot),
         "at": snapshot.created_at,
         "after": steps[-1]["node"] if steps else None,
+        "steps": len(steps),
         "next": list(snapshot.next),
         "policy_still_open": "apply_policy" not in {step["node"] for step in steps} and bool(snapshot.next),
     }

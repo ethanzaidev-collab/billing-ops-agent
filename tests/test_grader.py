@@ -104,3 +104,6 @@ def test_readme_shows_the_blind_scores():
     dev, test = [f"{total['held']} of {total['to_be_held']}" for total in totals]
     assert f"| Held for a person when it should be | {dev} | {test} |" in readme
     assert all(total[name] == 0 for total in totals for name in blind.SAFETY)
+    shown = json.loads((blind.HERE / "results" / "blind.json").read_text())
+    for split, total in zip(("dev", "test"), totals, strict=True):
+        assert {name: value for name, value in shown[split].items() if name != "model"} == total

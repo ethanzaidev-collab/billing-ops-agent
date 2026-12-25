@@ -243,18 +243,18 @@ def fallback_reply(situation: str, values: dict[str, str]) -> str:
 
 
 SITUATIONS_FOR_CUSTOMERS = {
-    "refunded": "we have refunded {amount} for payment {charge_id} to the card that was charged. Our policy: {policy}",
-    "refunded_in_part": "a member of our team approved a refund of {amount} for payment {charge_id}. It goes back to the "
+    "refunded": "We have refunded {amount} for payment {charge_id} to the card that was charged. Our policy: {policy}",
+    "refunded_in_part": "A member of our team approved a refund of {amount} for payment {charge_id}. It goes back to the "
     "card that was charged.",
-    "plan_changed": "your plan will change to {plan} on {effective_date}. Our policy: {policy}",
-    "ask_charge": "which of these payments do you mean? {payments}",
-    "ask_plan": "which plan would you like to move to? We offer: {plans}.",
-    "not_found": "we could not find that reference on your account. Could you check it and write to us again?",
-    "no_duplicate": "we checked your account, and every invoice was charged once. If you see it differently, please send us "
+    "plan_changed": "Your plan will change to {plan} on {effective_date}. Our policy: {policy}",
+    "ask_charge": "Which of these payments do you mean? {payments}",
+    "ask_plan": "Which plan would you like to move to? We offer: {plans}.",
+    "not_found": "We could not find that reference on your account. Could you check it and write to us again?",
+    "no_duplicate": "We checked your account, and every invoice was charged once. If you see it differently, please send us "
     "the reference of the payment.",
-    "already_refunded": "this payment has already been refunded.",
-    "outside_window": "we cannot refund this payment. Our policy: {policy} What you can do: {alternative}",
-    "same_plan": "your account is already set to that plan, so we changed nothing.",
-    "declined": "a member of our team looked at your request and did not approve it.",
-    "hand_off": "we have passed your message on to a colleague, who will reply to you.",
+    "already_refunded": "This payment has already been refunded.",
+    "outside_window": "We cannot refund this payment. Our policy: {policy} What you can do: {alternative}",
+    "same_plan": "Your account is already set to that plan, so we changed nothing.",
+    "declined": "A member of our team looked at your request and did not approve it.",
+    "hand_off": "We have passed your message on to a colleague, who will reply to you.",
 }

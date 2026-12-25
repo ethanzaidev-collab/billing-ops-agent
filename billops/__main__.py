@@ -125,6 +125,14 @@ def parse(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="python -m billops")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("demo", help="play the demo tickets from start to end, including a killed worker")
+    playground = commands.add_parser(
+        "playground", help="everything in the browser, with fresh data and a worker to kill"
+    )
+    playground.add_argument("--port", type=int, default=8260)
+    playground.add_argument("--world-port", type=int, default=8261, help="for the stand-ins of billing, payments, mail")
+    playground.add_argument(
+        "--home", type=Path, default=Path("var/playground"), help="where the data goes; overwritten"
+    )
     serve = commands.add_parser("serve", help="the HTTP interface, on this machine only")
     serve.add_argument("--port", type=int, default=8260)
     work = commands.add_parser("work", help="a worker; start as many as you like")
@@ -162,6 +170,11 @@ def start(arguments: argparse.Namespace) -> None:
         from billops.demo import play
 
         sys.exit(play())
+    if arguments.command == "playground":
+        from billops.playground import run
+
+        run(arguments.home, arguments.port, arguments.world_port)
+        return
     if arguments.command == "serve":
         import uvicorn
 

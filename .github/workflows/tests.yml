@@ -48,3 +48,25 @@ jobs:
           python -m evals.blind grade test --min 80
       - name: Play the demo offline
         run: python -m billops demo
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: web
+      - name: Type check and build
+        run: npm run build
+        working-directory: web
+      - name: The committed page matches its source
+        run: git diff --exit-code --stat web/dist && test -z "$(git status --porcelain web/dist)"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-e2e.txt
+      - name: The storyboard in Chrome
+        run: python -m pytest -q tests/e2e
