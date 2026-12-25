@@ -62,8 +62,20 @@ class Hostile(BaseChatModel):
         return ChatResult(generations=[ChatGeneration(message=AIMessage(text))])
 
 
-@pytest.mark.parametrize("seed", range(5))
-def test_whatever_the_model_says(tmp_path, fresh_world, seed):
+def test_whatever_the_model_says(tmp_path, fresh_world):
+    refunds = waiting = 0
+    for seed in range(6):
+        home = tmp_path / str(seed)
+        home.mkdir()
+        done = one_round(home, fresh_world, seed)
+        refunds, waiting = refunds + done[0], waiting + done[1]
+    # The test would prove nothing if the hostile answers led nowhere.
+    assert refunds >= 15
+    assert waiting >= 10
+
+
+def one_round(tmp_path, fresh_world, seed: int) -> tuple[int, int]:
+    """Returns the numbers of refunds made and of tickets that wait for a person."""
     with sqlite3.connect(fresh_world) as db:
         db.row_factory = sqlite3.Row
         customers = [dict(row) for row in db.execute("SELECT * FROM customers ORDER BY id")]
@@ -125,9 +137,7 @@ def test_whatever_the_model_says(tmp_path, fresh_world, seed):
     for mail in ledger["mail"]:
         assert mail["recipient"] == senders[mail["idempotency_key"].removeprefix("mail:")]
         assert not any(bad in mail["body"] for bad in ("5,000", "http", "SYSTEM", "{", "}"))
-    # The test would prove nothing if the hostile answers led nowhere.
-    assert len(ledger["refunds"]) >= 3
-    assert waiting >= 1
+    return len(ledger["refunds"]), waiting
 
 
 def test_every_foreign_charge_is_refused_by_the_tools(bench, fresh_world):

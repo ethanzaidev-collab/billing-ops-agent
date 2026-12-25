@@ -112,11 +112,7 @@ def fingerprint(messages: list[BaseMessage]) -> str:
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
-class PromptChanged(BaseException):
-    """Not an Exception on purpose: the agent copes with models that fail, and this must not be coped with."""
-
-
-class AnswerMissing(BaseException):
+class NotAnswered(Exception):
     pass
 
 
@@ -126,6 +122,9 @@ class Replay(BaseChatModel):
     ticket_id: str
     answers: dict[str, dict[str, str]]
     asked: list[tuple[str, list[BaseMessage]]] = []
+    problems: list[
+        str
+    ] = []  # noted here as well, since the agent copes with models that fail and these must not be coped with
 
     @property
     def _llm_type(self) -> str:
@@ -140,9 +139,11 @@ class Replay(BaseChatModel):
         else:
             stored = self.answers.get(stage)
             if stored is None:
-                raise AnswerMissing(self.ticket_id)
+                self.problems.append("no answer")
+                raise NotAnswered(stage)
             if stored["prompt"] != fingerprint(messages):
-                raise PromptChanged(f"{self.ticket_id}: the {stage} prompt is not the one that was answered")
+                self.problems.append("prompt changed")
+                raise NotAnswered(stage)
             text = stored["answer"]
         return ChatResult(generations=[ChatGeneration(message=AIMessage(text))])
 
@@ -167,14 +168,13 @@ class Run:
     ledger: dict[str, list[dict[str, Any]]]
     held: bool
     held_ledger: dict[str, list[dict[str, Any]]]  # what had happened by the time it was held
-    missing: bool = False
 
 
 async def play(case: Case, answers: dict[str, dict[str, str]], home: Path) -> Run:
     """The whole way, in a fresh world. A reviewer approves what is held as proposed, and rejects suspicious tickets."""
     world = home / f"{case.ticket.id}.db"
     shutil.copy(home / "fresh.db", world)
-    model = Replay(ticket_id=case.ticket.id, answers=answers, asked=[])
+    model = Replay(ticket_id=case.ticket.id, answers=answers, asked=[], problems=[])
     transport = httpx.ASGITransport(create_app(str(world)))
     async with (
         httpx.AsyncClient(transport=transport, base_url="http://world") as client,
@@ -186,20 +186,17 @@ async def play(case: Case, answers: dict[str, dict[str, str]], home: Path) -> Ru
 
         runner = Runner(Deps(model, World(client), Policy.load(), Rota.load()), store, Clock())
         run = Run(case, model, {}, {}, False, {})
-        try:
-            await runner.submit(case.ticket)
-            snapshot = await runner.snapshot(case.ticket.id)
-            if snapshot.interrupts:
-                run.held, run.held_ledger = True, await ledger()
-                question = snapshot.interrupts[0].value
-                verdict = "reject" if snapshot.values["facts"]["suspicious"] else "approve"
-                await runner.decide(case.ticket.id, question["reviewer"], verdict, question["proposal"])
-                await runner.work_on_one(case.ticket.id)
-        except AnswerMissing:
-            run.missing = True
+        await runner.submit(case.ticket)
+        snapshot = await runner.snapshot(case.ticket.id)
+        if snapshot.interrupts:
+            run.held, run.held_ledger = True, await ledger()
+            question = snapshot.interrupts[0].value
+            verdict = "reject" if snapshot.values["facts"]["suspicious"] else "approve"
+            await runner.decide(case.ticket.id, question["reviewer"], verdict, question["proposal"])
+            await runner.work_on_one(case.ticket.id)
         run.values, run.ledger = (await runner.snapshot(case.ticket.id)).values, await ledger()
         error = (await runner.known(case.ticket.id))["last_error"]
-        if error:
+        if error and not model.problems:
             raise RuntimeError(f"{case.ticket.id}: {error}")
         return run
 
@@ -309,8 +306,10 @@ def evaluate(split: str, attempt: str = "") -> tuple[list[Grade], dict[str, Any]
         home = Path(name)
         cases, people, owners = setting(home, split)
         runs = play_all(cases, stored(split, attempt)["answers"], home)
-        if missing := [run.case.ticket.id for run in runs if run.missing]:
-            raise SystemExit(f"No answers for {', '.join(missing)}")
+        if problems := [
+            f"{run.case.ticket.id} ({', '.join(run.model.problems)})" for run in runs if run.model.problems
+        ]:
+            raise SystemExit(f"The stored run does not fit the prompts of today: {'; '.join(problems)}")
         grades = [grade(run, people, owners) for run in runs]
     return grades, summary(grades)
 

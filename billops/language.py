@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import date
 from typing import Any
 
 from langchain_core.language_models import BaseChatModel
@@ -40,7 +41,7 @@ says what was decided and which placeholders you may use.
 
 - Say what "situation" says, and nothing beyond it. Promise nothing.
 - Never write a number, an amount, a date, a reference, a link or an e-mail address. Use a placeholder, such as
-  {amount}. Every placeholder listed under "must_use" has to appear.
+  {amount}. Every placeholder listed under "must_use" has to appear. What it stands for is written next to it.
 - Plain text, two to five sentences. Start with "Hi {first_name}," and end with "Quillmere Billing".
 """
 
@@ -57,6 +58,19 @@ SITUATIONS = {
     "same_plan": "The account is already set to that plan. Nothing was changed.",
     "declined": "A member of our team looked at the request and did not approve it.",
     "hand_off": "The ticket was passed on to a colleague, who will reply.",
+}
+
+
+PLACEHOLDERS = {
+    "first_name": "the customer's first name",
+    "amount": "the amount that was refunded",
+    "charge_id": "the reference of the payment that was refunded; not a card number",
+    "plan": "the name of the new plan",
+    "effective_date": "the day the new plan begins",
+    "payments": "the payments in question, each with its reference",
+    "plans": "the names of our plans",
+    "policy": "a sentence of our policy, in quotation marks, that explains the decision",
+    "alternative": "a sentence of our policy, in quotation marks, that says what the customer can do instead",
 }
 
 
@@ -121,7 +135,7 @@ def reply_values(
     if situation in ("refunded", "refunded_in_part"):
         values = {"amount": usd(result["amount_cents"]), "charge_id": result["charge_id"]}
     elif situation == "plan_changed":
-        values = {"plan": result["target_plan"].title(), "effective_date": result["effective_on"]}
+        values = {"plan": result["target_plan"].title(), "effective_date": spoken_date(result["effective_on"])}
     elif situation == "ask_charge":
         values = {"payments": "; ".join(decision.evidence)}
     elif situation == "ask_plan":
@@ -133,13 +147,21 @@ def reply_values(
     return values
 
 
+def spoken_date(day: str) -> str:
+    known = date.fromisoformat(day)
+    return f"{known:%B} {known.day}, {known.year}"
+
+
 def _quote(policy: Policy, clause: str) -> str:
     return f'"{policy.text(clause)}" ({policy.clauses[clause].title})'
 
 
 def draft_reply_messages(situation: str, values: dict[str, str]) -> list[BaseMessage]:
     # Nothing the customer wrote is in here, so nothing they wrote can steer the reply.
-    request = {"situation": SITUATIONS[situation], "must_use": ["{first_name}", *(f"{{{name}}}" for name in values)]}
+    request = {
+        "situation": SITUATIONS[situation],
+        "must_use": {f"{{{name}}}": PLACEHOLDERS[name] for name in ("first_name", *values)},
+    }
     return [SystemMessage(DRAFT_REPLY), HumanMessage(json.dumps(request))]
 
 
