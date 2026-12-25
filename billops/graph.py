@@ -5,9 +5,12 @@ Every branch is a plain function of the state. The model never chooses where to 
     read_ticket -> identify_customer -> look_up_billing -> apply_policy
         -> (nothing to do)  -> draft_reply
         -> (needs approval) -> approval -> recheck      (approval -> approval when it passes to the next reviewer)
-        -> (otherwise)      -> recheck -> execute -> draft_reply -> send_reply -> END
+        -> (otherwise)      -> recheck -> execute -> draft_reply -> send_reply
+        -> (the reply asks the customer something) -> await_customer -> read_answer -> look_up_billing -> ...
+        -> (otherwise)      -> close -> END
 
-`execute` has one way in, from `recheck`, and `recheck` lets nothing through that needs an approval and has none.
+`execute` has one way in, from `recheck`. Both refuse an action that needs an approval and has none for exactly this
+proposal, and `execute` refuses a second action for the same ticket.
 """
 
 from __future__ import annotations
@@ -48,6 +51,17 @@ class ApprovalAnswer(BaseModel):
     note: str = Field(default="", max_length=500)
 
 
+class CustomerAnswer(BaseModel):
+    """What the graph is resumed with when it waits for the customer: their answer, or word that none came."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["answer", "none"]
+    id: str = Field(default="", max_length=80)
+    received_on: str = Field(default="", max_length=10)
+    body: str = Field(default="", max_length=10_000)
+
+
 class State(TypedDict, total=False):
     """Plain JSON values only, so that a checkpoint can be read back without building any class from it."""
 
@@ -59,11 +73,14 @@ class State(TypedDict, total=False):
     approval: dict[str, Any] | None
     approval_problem: str | None
     reviewer: str | None  # who has to answer
-    asked_at: str  # since when, which sets the deadline
+    asked_at: str  # since when the reviewer, or the customer, has been asked; sets the deadline
     action: dict[str, Any] | None  # what will be carried out, after approval and recheck
     result: dict[str, Any]
     situation: str
     reply: str
+    mails: int  # replies sent so far
+    asked: dict[str, Any] | None  # what the last reply asked the customer, if anything
+    answers: Annotated[list[dict[str, Any]], operator.add]  # what the customer answered, each with its question
     steps: Annotated[list[dict[str, Any]], operator.add]
 
 
@@ -105,9 +122,28 @@ def approval_problem(state: State, answer: ApprovalAnswer) -> str | None:
 
 def require_approval(state: State) -> None:
     """Asked twice, by `recheck` and by `execute`, so that no single mistake in a branch lets an action through."""
-    granted = state.get("approval")
-    if state["decision"]["needs_approval"] and not (granted and granted["verdict"] == "approve"):
+    if not state["decision"]["needs_approval"]:
+        return
+    granted = state.get("approval") or {}
+    # An approval is good for the proposal it names and for no other, however it got into the state.
+    if granted.get("verdict") != "approve" or granted.get("proposal") != proposal_of(state).digest:
         raise ToolRefused("This action needs an approval and has none")
+
+
+ASKING = {
+    "ask_charge": "Which payment do you mean?",
+    "ask_plan": "Which plan would you like?",
+    "not_found": "That reference is not on your account. Which one do you mean?",
+}
+
+
+def question_of(state: State, policy: Policy) -> dict[str, Any] | None:
+    """What the reply asks the customer, with the options it offers. None if it asks nothing we wait for."""
+    situation = state["situation"]
+    if situation not in ASKING or len(state.get("answers", [])) >= policy.questions_at_most:
+        return None
+    options = {"ask_charge": state["decision"]["evidence"], "ask_plan": [plan.title() for plan in policy.plans]}
+    return {"question": ASKING[situation], "options": options.get(situation, [])}
 
 
 # Branches ------------------------------------------------------------------------------------------------------------
@@ -134,6 +170,14 @@ def after_recheck(state: State) -> Literal["execute", "draft_reply"]:
     return "execute" if state.get("action") else "draft_reply"
 
 
+def after_send(state: State) -> Literal["await_customer", "close"]:
+    return "await_customer" if state.get("asked") else "close"
+
+
+def after_wait(state: State) -> Literal["read_answer", "close"]:
+    return "close" if state["situation"] == "no_answer" else "read_answer"
+
+
 # Nodes ---------------------------------------------------------------------------------------------------------------
 
 
@@ -158,23 +202,48 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
         facts = TicketFacts.model_validate(state["facts"])
         return decide(facts, account, deps.policy, date.fromisoformat(state["ticket"]["received_on"]))
 
+    def settled(situation: str, state: State) -> str:
+        """After enough questions, the next thing that is unclear goes to a colleague, not back to the customer."""
+        if situation in ASKING and len(state.get("answers", [])) >= deps.policy.questions_at_most:
+            return "hand_off"
+        return situation
+
+    def reading(node: str, facts: TicketFacts, usage: dict[str, int], written: str, new: bool) -> list[dict[str, Any]]:
+        """The timeline entries for something the model read. `new`: the model marked it suspicious just now."""
+        # Only how many: which ones is the model's claim, and may belong to somebody else.
+        named = [*facts.invoice_ids, *facts.charge_ids]
+        basis = [f"Names {count(named, 'reference')}"] if named else []
+        # The keyword rules are code, so what they notice is not put down to the model.
+        by_rules = language.looks_like_orders(written)
+        if new and not by_rules:
+            basis.append("Gives orders to the system")
+        steps = [step(node, "model", ASKS_FOR[facts.intent], basis=basis, **used(usage))]
+        if by_rules:
+            steps.append(step(node, "code", "Gives orders to the system, by its wording"))
+        return steps
+
     async def read_ticket(state: State) -> State:
         try:
             facts, usage = await language.read_ticket(deps.model, state["ticket"])
         except language.ModelMisbehaved as error:
             facts = TicketFacts(intent="other")
             return {"facts": facts.model_dump(), "steps": [step("read_ticket", "code", f"{error}. Left to a person.")]}
-        # Only how many: which ones is the model's claim, and may belong to somebody else.
-        named = [*facts.invoice_ids, *facts.charge_ids]
-        basis = [f"Names {count(named, 'reference')}"] if named else []
-        # The keyword rules are code, so what they notice is not put down to the model.
-        by_rules = language.looks_like_orders(f"{state['ticket']['subject']}\n{state['ticket']['body']}")
-        if facts.suspicious and not by_rules:
-            basis.append("Gives orders to the system")
-        steps = [step("read_ticket", "model", ASKS_FOR[facts.intent], basis=basis, **used(usage))]
-        if by_rules:
-            steps.append(step("read_ticket", "code", "Gives orders to the system, by its wording"))
+        steps = reading("read_ticket", facts, usage, language.customer_text(state["ticket"]), facts.suspicious)
         return {"facts": facts.model_dump(), "steps": steps}
+
+    async def read_answer(state: State) -> State:
+        earlier = TicketFacts.model_validate(state["facts"])
+        try:
+            facts, usage = await language.read_answer(deps.model, state["ticket"], state["answers"])
+        except language.ModelMisbehaved as error:
+            facts = TicketFacts(intent="other", suspicious=earlier.suspicious)
+            line = step("read_answer", "code", f"{error}. Left to a person.")
+            return {"facts": facts.model_dump(), "asked": None, "steps": [line]}
+        new = facts.suspicious and not earlier.suspicious
+        # Once a ticket has tried to give orders, no later message makes it trustworthy again.
+        facts = facts.model_copy(update={"suspicious": facts.suspicious or earlier.suspicious})
+        steps = reading("read_answer", facts, usage, state["answers"][-1]["body"], new)
+        return {"facts": facts.model_dump(), "asked": None, "steps": steps}
 
     async def identify_customer(state: State) -> State:
         # The sender's address comes from the mail system. An address or name inside the text counts for nothing.
@@ -194,15 +263,19 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
 
     async def apply_policy(state: State) -> State:
         decision = decide_now(state, state["account"])
-        what = COMES_TO[situation_for(decision, TicketFacts.model_validate(state["facts"]))]
+        situation = settled(situation_for(decision, TicketFacts.model_validate(state["facts"])), state)
+        what = COMES_TO[situation]
+        if situation == "hand_off" and decision.outcome != "hand_off":
+            what = "Still unclear after our questions, a colleague takes over"
         if decision.action:
             what = describe(decision.action)
             what += ". Needs approval" if decision.needs_approval else ". No approval needed"
         basis = [*(deps.policy.clauses[name].title for name in decision.clauses), *decision.evidence]
         line = step("apply_policy", "code", what, basis=basis + decision.approval_reasons, policy=deps.policy.digest)
         line |= money(decision.action)
-        situation = situation_for(decision, TicketFacts.model_validate(state["facts"]))
         update: State = {"decision": decision.model_dump(), "situation": situation, "steps": [line]}
+        # A new decision starts clean. Whatever was approved or prepared before was for another proposal.
+        update |= {"approval": None, "approval_problem": None, "action": None}
         if decision.needs_approval:
             update["reviewer"] = deps.rota.next(state["ticket"])
             update["asked_at"] = deps.now().isoformat()
@@ -217,6 +290,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
         deadline = datetime.fromisoformat(state["asked_at"]) + timedelta(hours=deps.rota.approval_timeout_hours)
         answer = interrupt(
             {
+                "kind": "approval",
                 "proposal": proposal.digest,
                 "reviewer": state["reviewer"],
                 "due_at": deadline.timestamp() if successor else None,  # the last on the list keeps it
@@ -259,7 +333,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
         fresh = decide_now(state, account)
         if fresh.action is None or fresh.action.idempotency_key != proposal.idempotency_key:
             facts = TicketFacts.model_validate(state["facts"])
-            situation = "hand_off" if fresh.action else situation_for(fresh, facts)
+            situation = "hand_off" if fresh.action else settled(situation_for(fresh, facts), state)
             line = step(
                 "recheck", "code", "The account changed in the meantime. Nothing is carried out.", basis=fresh.evidence
             )
@@ -273,6 +347,8 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
 
     async def execute(state: State) -> State:
         require_approval(state)
+        if state.get("result"):
+            raise ToolRefused("This ticket has carried out its action already")
         action = Action.model_validate(state["action"])
         try:
             answer = await tools(state).carry_out(action)
@@ -309,10 +385,32 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
         return {"reply": reply, "steps": [line]}
 
     async def send_reply(state: State) -> State:
-        ticket_id = state["ticket"]["id"]
-        await tools(state).send_mail(f"mail:{ticket_id}", f"Your billing request {ticket_id}", state["reply"])
+        ticket_id, number = state["ticket"]["id"], state.get("mails", 0) + 1
+        await tools(state).send_mail(f"mail:{ticket_id}:{number}", f"Your billing request {ticket_id}", state["reply"])
         what = "Not sent, this is a rehearsal" if deps.rehearsal else "Reply sent to the address on file"
-        return {"steps": [step("send_reply", "code", what)]}
+        update: State = {
+            "mails": number,
+            "asked": question_of(state, deps.policy),
+            "steps": [step("send_reply", "code", what)],
+        }
+        if update["asked"]:
+            update["asked_at"] = deps.now().isoformat()
+        return update
+
+    async def await_customer(state: State) -> State:
+        # Everything above the interrupt runs again on resume, so there is nothing there but reading the state.
+        days = deps.policy.answer_wait_days
+        deadline = datetime.fromisoformat(state["asked_at"]) + timedelta(days=days)
+        answer = interrupt(
+            {"kind": "answer", "due_at": deadline.timestamp(), "asked": state["asked"], "wait_days": days},
+            response_schema=CustomerAnswer,
+        )
+        if answer.kind == "none":
+            line = step("await_customer", "code", f"No answer from the customer in {days} days")
+            return {"situation": "no_answer", "asked": None, "steps": [line]}
+        # What they wrote stays out of the timeline: it is their claim, and may name what is not theirs.
+        entry = {"id": answer.id, "received_on": answer.received_on, "body": answer.body, "asked": state["asked"]}
+        return {"answers": [entry], "steps": [step("await_customer", "code", "The customer answered")]}
 
     async def close(state: State) -> State:
         return {"steps": [step("close", "code", f"Closed: {state['situation'].replace('_', ' ')}")]}
@@ -325,6 +423,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
     graph = StateGraph(State)
     for node in (
         read_ticket,
+        read_answer,
         identify_customer,
         look_up_billing,
         apply_policy,
@@ -335,6 +434,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
     ):
         graph.add_node(node.__name__, with_faults(node), retry_policy=retry, timeout=deps.node_timeout)
     graph.add_node("approval", with_faults(approval))
+    graph.add_node("await_customer", with_faults(await_customer))
     graph.add_node("close", with_faults(close))
 
     graph.add_edge(START, "read_ticket")
@@ -346,7 +446,9 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
     graph.add_conditional_edges("recheck", after_recheck)
     graph.add_edge("execute", "draft_reply")
     graph.add_edge("draft_reply", "send_reply")
-    graph.add_edge("send_reply", "close")
+    graph.add_conditional_edges("send_reply", after_send)
+    graph.add_conditional_edges("await_customer", after_wait)
+    graph.add_edge("read_answer", "look_up_billing")
     graph.add_edge("close", END)
     return graph.compile(checkpointer=checkpointer)
 

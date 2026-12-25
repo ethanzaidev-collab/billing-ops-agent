@@ -28,6 +28,7 @@ export function day(iso: string): string {
 export function left(seconds: number): string {
   if (seconds <= 0) return "any moment now";
   const hours = Math.floor(seconds / 3600);
+  if (hours >= 48) return `in ${Math.floor(hours / 24)} days`;
   return hours >= 1 ? `in ${hours} h` : `in ${Math.max(1, Math.round(seconds / 60))} min`;
 }
 
@@ -49,6 +50,8 @@ export const NODES: Record<string, string> = {
   look_up_billing: "Look up billing",
   apply_policy: "Apply the policy",
   approval: "Approval",
+  await_customer: "Wait for the customer",
+  read_answer: "Read the answer",
   recheck: "Check again",
   execute: "Carry it out",
   draft_reply: "Word the reply",
@@ -70,6 +73,7 @@ const SITUATIONS: Record<string, string> = {
   declined: "Declined by a reviewer",
   hand_off: "Passed to a colleague",
   unknown_sender: "Unknown sender",
+  no_answer: "No answer from the customer",
 };
 
 export function situation(name: string | null): string {
@@ -82,6 +86,8 @@ export function standing(row: { status: string; situation: string; waiting_for: 
       return situation(row.situation) || "Done";
     case "waiting":
       return row.waiting_for ? `Waits for ${name(row.waiting_for)}` : "Waits";
+    case "asked":
+      return "Waits for the customer";
     case "working":
       return "Being worked on";
     case "failed":

@@ -33,12 +33,13 @@ def test_many_workers_do_everything_exactly_once(bench, tickets):
                 await runners[0].accept(ticket)
             await asyncio.gather(*[runner.drain() for runner in runners])
             statuses = {name: await runners[0].status(name) for name in tickets}
-            assert statuses == {name: "waiting" if name in ("T-1002", "T-1005") else "done" for name in tickets}
+            still_open = {"T-1002": "waiting", "T-1005": "waiting", "T-1006": "asked", "T-1008": "asked"}
+            assert statuses == {name: still_open.get(name, "done") for name in tickets}
 
     asyncio.run(go())
     ledger = bench.ledger()
     assert len(ledger["refunds"]) == 2
-    assert len(ledger["mail"]) == 5
+    assert len(ledger["mail"]) == 6
     # Not merely no double effect: with leases there is not even a repeated request.
     assert {request["answer"] for request in ledger["requests"]} == {"new"}
 

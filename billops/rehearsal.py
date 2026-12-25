@@ -15,7 +15,7 @@ from typing import Any, Literal
 from langgraph.types import Command, StateSnapshot
 from pydantic import BaseModel, ConfigDict, Field
 
-from billops.graph import ApprovalAnswer, build_graph
+from billops.graph import ApprovalAnswer, CustomerAnswer, build_graph
 from billops.models import ModelRefused, ModelUnavailable
 from billops.policy import Policy
 from billops.runner import NotAccepted, NotFound, Runner, cost_of, status_of
@@ -93,7 +93,8 @@ async def rehearse(
     who: str,
     assume: Literal["approve", "reject"] | None = None,
 ) -> dict[str, Any]:
-    """Runs the ticket again from the checkpoint `start`. An approval ends it, unless an answer is assumed."""
+    """Runs the ticket again from the checkpoint `start`. An approval ends it, unless an answer is assumed. So does a
+    question to the customer, unless it is one they answered in the original run."""
     past = await history(runner, ticket_id)
     origin = next((snapshot for snapshot in past if checkpoint_id(snapshot) == start), None)
     if origin is None:
@@ -127,14 +128,26 @@ async def rehearse(
         await graph.ainvoke(begin, config, durability="sync")
     except (ModelUnavailable, ModelRefused) as error:
         raise NotAccepted(f"The model did not answer ({error}).") from error
-    snapshot = await graph.aget_state(config)
-    if snapshot.interrupts and assume:
-        question = snapshot.interrupts[0]
-        answer = ApprovalAnswer(
-            verdict=assume, reviewer=question.value["reviewer"], proposal=question.value["proposal"]
-        )
-        await graph.ainvoke(Command(resume={question.id: answer.model_dump()}), config, durability="sync")
+    # Where the original run got an answer from the customer to the same question, the rehearsal gets it too. To a
+    # question that was never asked, nobody knows the answer, and the rehearsal ends there.
+    recorded, assumed = past[-1].values.get("answers", []), False
+    while True:
         snapshot = await graph.aget_state(config)
+        status, had = status_of(snapshot), len(snapshot.values.get("answers", []))
+        if status == "waiting" and assume and not assumed:
+            question, assumed = snapshot.interrupts[0], True
+            answer: BaseModel = ApprovalAnswer(
+                verdict=assume, reviewer=question.value["reviewer"], proposal=question.value["proposal"]
+            )
+        elif status == "asked" and had < len(recorded) and recorded[had]["asked"] == snapshot.values["asked"]:
+            question, entry = snapshot.interrupts[0], recorded[had]
+            answer = CustomerAnswer(kind="answer", id=entry["id"], received_on=entry["received_on"], body=entry["body"])
+        else:
+            break
+        try:
+            await graph.ainvoke(Command(resume={question.id: answer.model_dump()}), config, durability="sync")
+        except (ModelUnavailable, ModelRefused) as error:
+            raise NotAccepted(f"The model did not answer ({error}).") from error
 
     before, after = result_of(past[-1]), result_of(snapshot)
     content = {

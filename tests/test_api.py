@@ -34,6 +34,7 @@ def nothing_started() -> Playground:
     return Playground({}, "http://world", [])
 
 
+INTAKE = {("POST", "/api/tickets"), ("POST", "/api/tickets/{ticket_id}/answers")}
 PUBLIC = {"/api/health", "/api/session", "/api/playground/sign-in"}
 ROUTES = sorted(
     (method, route.path)
@@ -44,7 +45,7 @@ ROUTES = sorted(
 
 
 def test_the_walk_covers_the_interface():
-    assert len(ROUTES) == 18
+    assert len(ROUTES) == 20
 
 
 def test_a_real_installation_has_no_playground():
@@ -55,7 +56,7 @@ def test_a_real_installation_has_no_playground():
 @pytest.mark.parametrize(("method", "path"), ROUTES)
 def test_every_route_wants_the_right_token(bench, method, path):
     address = re.sub(r"\{\w+\}", "T-1001", path)
-    right = "intake" if (method, path) == ("POST", "/api/tickets") else "dana"
+    right = "intake" if (method, path) in INTAKE else "dana"
     wrong = "dana" if right == "intake" else "intake"
 
     async def scenario(client, runner, tokens):
@@ -205,3 +206,40 @@ def test_playground_sign_in_only_from_the_page_and_only_for_reviewers(bench):
         assert (await client.get("/api/tickets")).status_code == 200
 
     visit(bench, scenario, nothing_started())
+
+
+def test_question_and_answer_over_http(bench, tickets):
+    async def scenario(client, runner, tokens):
+        ticket = tickets["T-1008"]
+        await client.post("/api/tickets", json=ticket.model_dump(), headers=tokens["intake"])
+        await runner.drain()
+        shown = (await client.get("/api/tickets/T-1008", headers=tokens["dana"])).json()
+        assert (shown["status"], shown["approval"]) == ("asked", None)
+        assert shown["asked"]["question"] == "Which payment do you mean?"
+        assert 6 * 86400 < shown["asked"]["seconds_left"] <= 7 * 86400
+        assert (await client.get("/api/approvals", headers=tokens["dana"])).json() == []
+
+        address = "/api/tickets/T-1008/answers"
+        answer = {"id": "A-1", "sender": ticket.sender, "received_on": "2026-12-16", "body": "ch_1117"}
+        assert (await client.post(address, json=answer, headers=tokens["dana"])).status_code == 403
+        stranger = {**answer, "sender": "ada.lund@customer01.example"}
+        assert (await client.post(address, json=stranger, headers=tokens["intake"])).status_code == 409
+        for extra in ({"amount_cents": 5000}, {"kind": "none"}, {"approved": True}):
+            assert (await client.post(address, json={**answer, **extra}, headers=tokens["intake"])).status_code == 422
+        first = await client.post(address, json=answer, headers=tokens["intake"])
+        assert (first.status_code, first.json()) == (202, {"id": "A-1", "new": True})
+        again = await client.post(address, json=answer, headers=tokens["intake"])
+        assert again.json() == {"id": "A-1", "new": False}
+        other = {**answer, "id": "A-2", "body": "ch_1116"}
+        assert (await client.post(address, json=other, headers=tokens["intake"])).status_code == 409
+
+        await runner.drain()
+        shown = (await client.get("/api/tickets/T-1008", headers=tokens["dana"])).json()
+        assert (shown["status"], shown["refunded_cents"], shown["asked"]) == ("done", 1200, None)
+        assert shown["answers"] == [{"received_on": "2026-12-16", "body": "ch_1117"}]
+        assert (
+            await client.post("/api/tickets/T-0000/answers", json=answer, headers=tokens["intake"])
+        ).status_code == 404
+
+    visit(bench, scenario)
+    assert bench.refunds() == [("ch_1117", 1200)]

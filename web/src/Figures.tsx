@@ -7,6 +7,7 @@ const STANDINGS: [string, string][] = [
   ["queued", "In the queue"],
   ["working", "Being worked on"],
   ["waiting", "Wait for approval"],
+  ["asked", "Wait for the customer"],
   ["done", "Done"],
   ["failed", "Failed"],
 ];

@@ -47,6 +47,8 @@ class Policy(BaseModel):
     refund_window_days: dict[Literal["month", "year"], int]
     prorated_plans: list[str]
     plans: list[str]
+    answer_wait_days: int = Field(ge=1)
+    questions_at_most: int = Field(ge=0)
     clauses: dict[str, Clause]
 
     def text(self, clause: str) -> str:
@@ -133,7 +135,10 @@ def decide(facts: TicketFacts, account: dict[str, Any], policy: Policy, as_of: d
     unknown = [i for i in facts.invoice_ids if i not in invoices] + [c for c in facts.charge_ids if c not in charges]
     if unknown:
         return Decision(outcome="not_found", evidence=["The ticket names a reference this account does not have."])
-    named = set(facts.charge_ids) | {c["id"] for c in charges.values() if c["invoice_id"] in facts.invoice_ids}
+    # A payment that is named says more than its invoice: "ch_2, the one for inv_1" means ch_2, not all of inv_1.
+    said = {charges[c]["invoice_id"] for c in facts.charge_ids}
+    whole = set(facts.invoice_ids) - said
+    named = set(facts.charge_ids) | {c["id"] for c in charges.values() if c["invoice_id"] in whole}
 
     if facts.intent == "duplicate_charge":
         decision = _duplicate(charges, invoices, named, policy, as_of)

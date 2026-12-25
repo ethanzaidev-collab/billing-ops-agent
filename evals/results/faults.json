@@ -827,15 +827,6 @@
    "scenario": "Refund, no approval",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#1",
-   "kind": "Before or after saving",
-   "repeated_requests": 0,
-   "problem": ""
-  },
-  {
-   "scenario": "Refund, no approval",
-   "database": "PostgreSQL",
-   "phase": 1,
    "moment": "checkpoint saved#2",
    "kind": "Before or after saving",
    "repeated_requests": 0,
@@ -847,6 +838,15 @@
    "phase": 1,
    "moment": "read_ticket begins#1",
    "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Refund, no approval",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#1",
+   "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
   },
@@ -4643,15 +4643,6 @@
    "scenario": "Refund, passed on to the second reviewer",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#5",
-   "kind": "Before or after saving",
-   "repeated_requests": 0,
-   "problem": ""
-  },
-  {
-   "scenario": "Refund, passed on to the second reviewer",
-   "database": "PostgreSQL",
-   "phase": 1,
    "moment": "checkpoint saved#6",
    "kind": "Before or after saving",
    "repeated_requests": 0,
@@ -4663,6 +4654,15 @@
    "phase": 1,
    "moment": "approval begins#1",
    "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Refund, passed on to the second reviewer",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#5",
+   "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
   },
@@ -4958,6 +4958,15 @@
    "scenario": "Refund, passed on to the second reviewer",
    "database": "PostgreSQL",
    "phase": 5,
+   "moment": "writes of a node saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Refund, passed on to the second reviewer",
+   "database": "PostgreSQL",
+   "phase": 5,
    "moment": "checkpoint saved#2",
    "kind": "Before or after saving",
    "repeated_requests": 0,
@@ -4987,15 +4996,6 @@
    "phase": 5,
    "moment": "GET /customers/account#2",
    "kind": "Request carried out, answer on its way",
-   "repeated_requests": 0,
-   "problem": ""
-  },
-  {
-   "scenario": "Refund, passed on to the second reviewer",
-   "database": "PostgreSQL",
-   "phase": 5,
-   "moment": "writes of a node saved#2",
-   "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
   },
@@ -6074,15 +6074,6 @@
    "scenario": "Suspicious ticket, rejected",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#1",
-   "kind": "Before or after saving",
-   "repeated_requests": 0,
-   "problem": ""
-  },
-  {
-   "scenario": "Suspicious ticket, rejected",
-   "database": "PostgreSQL",
-   "phase": 1,
    "moment": "checkpoint saved#2",
    "kind": "Before or after saving",
    "repeated_requests": 0,
@@ -6094,6 +6085,15 @@
    "phase": 1,
    "moment": "read_ticket begins#1",
    "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Suspicious ticket, rejected",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#1",
+   "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
   },
@@ -7541,15 +7541,6 @@
    "scenario": "Plan change",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#1",
-   "kind": "Before or after saving",
-   "repeated_requests": 0,
-   "problem": ""
-  },
-  {
-   "scenario": "Plan change",
-   "database": "PostgreSQL",
-   "phase": 1,
    "moment": "checkpoint saved#2",
    "kind": "Before or after saving",
    "repeated_requests": 0,
@@ -7561,6 +7552,15 @@
    "phase": 1,
    "moment": "read_ticket begins#1",
    "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Plan change",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#1",
+   "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
   },
@@ -8216,15 +8216,6 @@
    "scenario": "Plan change",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#10",
-   "kind": "Before or after saving",
-   "repeated_requests": 0,
-   "problem": ""
-  },
-  {
-   "scenario": "Plan change",
-   "database": "PostgreSQL",
-   "phase": 1,
    "moment": "checkpoint saved#11",
    "kind": "Before or after saving",
    "repeated_requests": 0,
@@ -8234,6 +8225,15 @@
    "scenario": "Plan change",
    "database": "PostgreSQL",
    "phase": 1,
+   "moment": "writes of a node saved#10",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Plan change",
+   "database": "PostgreSQL",
+   "phase": 1,
    "moment": "ticket worked on#1",
    "kind": "In the queue: ticket or answer stored, claimed, put down",
    "repeated_requests": 0,
@@ -8882,7 +8882,7 @@
    "scenario": "Turned down under the policy",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#1",
+   "moment": "checkpoint saved#2",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -8891,7 +8891,7 @@
    "scenario": "Turned down under the policy",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "checkpoint saved#2",
+   "moment": "writes of a node saved#1",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -9395,6 +9395,3858 @@
    "scenario": "Turned down under the policy",
    "database": "PostgreSQL",
    "phase": 1,
+   "moment": "ticket put down#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 0,
+   "moment": "ticket accepted#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "ticket claimed#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "read_ticket begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "read_ticket ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "identify_customer begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "identify_customer: GET /customers about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "GET /customers#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "identify_customer: GET /customers answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "identify_customer ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "look_up_billing begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "look_up_billing: GET /customers/account about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "GET /customers/account#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "look_up_billing: GET /customers/account answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "look_up_billing ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "apply_policy begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "apply_policy ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "draft_reply begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "draft_reply ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "send_reply begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "send_reply: GET /customers/account about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "GET /customers/account#2",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "send_reply: GET /customers/account answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "send_reply: POST /mail about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "POST /mail#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "send_reply: POST /mail answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "send_reply ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "await_customer begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "ticket worked on#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "ticket put down#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 2,
+   "moment": "answer stored#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 2,
+   "moment": "answer announced#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "ticket claimed#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "await_customer begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "await_customer ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "read_answer begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "read_answer ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "look_up_billing begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "look_up_billing: GET /customers/account about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "GET /customers/account#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "look_up_billing: GET /customers/account answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "look_up_billing ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "apply_policy begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "apply_policy ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "recheck begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "recheck: GET /customers/account about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "GET /customers/account#2",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "recheck: GET /customers/account answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "recheck ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "execute begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "execute: GET /customers/account about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "GET /customers/account#3",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "execute: GET /customers/account answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "execute: POST /refunds about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "POST /refunds#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "execute: POST /refunds answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "execute ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "draft_reply begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "draft_reply ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "send_reply begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "send_reply: GET /customers/account about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "GET /customers/account#4",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "send_reply: GET /customers/account answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "send_reply: POST /mail about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "POST /mail#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "send_reply: POST /mail answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "send_reply ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "close begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "close ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#9",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#9",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node saved#9",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint saved#9",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "ticket worked on#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "ticket put down#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 0,
+   "moment": "ticket accepted#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "ticket claimed#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "read_ticket begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "read_ticket ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "identify_customer begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "identify_customer: GET /customers about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "GET /customers#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "identify_customer: GET /customers answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "identify_customer ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "look_up_billing begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "look_up_billing: GET /customers/account about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "GET /customers/account#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "look_up_billing: GET /customers/account answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "look_up_billing ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "apply_policy begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "apply_policy ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "draft_reply begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "draft_reply ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "send_reply begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "send_reply: GET /customers/account about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "GET /customers/account#2",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "send_reply: GET /customers/account answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "send_reply: POST /mail about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "POST /mail#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "send_reply: POST /mail answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "send_reply ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "await_customer begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "ticket worked on#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "ticket put down#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 2,
+   "moment": "answer stored#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 2,
+   "moment": "answer announced#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "ticket claimed#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "await_customer begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "await_customer ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "read_answer begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "read_answer ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "look_up_billing begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "look_up_billing: GET /customers/account about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "GET /customers/account#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "look_up_billing: GET /customers/account answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "look_up_billing ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "apply_policy begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "apply_policy ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "recheck begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "recheck: GET /customers/account about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "GET /customers/account#2",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "recheck: GET /customers/account answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "recheck ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "execute begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "execute: GET /customers/account about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "GET /customers/account#3",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "execute: GET /customers/account answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "execute: POST /refunds about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "POST /refunds#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "execute: POST /refunds answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "execute ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "draft_reply begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "draft_reply ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "send_reply begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "send_reply: GET /customers/account about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "GET /customers/account#4",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "send_reply: GET /customers/account answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "send_reply: POST /mail about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "POST /mail#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "send_reply: POST /mail answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "send_reply ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "close begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "close ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#9",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#9",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node saved#9",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint saved#9",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "ticket worked on#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, answers, refund",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "ticket put down#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 0,
+   "moment": "ticket accepted#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "ticket claimed#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "read_ticket begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "read_ticket ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "identify_customer begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "identify_customer: GET /customers about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "GET /customers#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "identify_customer: GET /customers answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "identify_customer ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "look_up_billing begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "look_up_billing: GET /customers/account about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "GET /customers/account#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "look_up_billing: GET /customers/account answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "look_up_billing ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "apply_policy begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "apply_policy ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "draft_reply begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "draft_reply ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "send_reply begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "send_reply: GET /customers/account about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "GET /customers/account#2",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "send_reply: GET /customers/account answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "send_reply: POST /mail about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "POST /mail#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "send_reply: POST /mail answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "send_reply ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "checkpoint saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "await_customer begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "writes of a node saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "ticket worked on#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 1,
+   "moment": "ticket put down#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "ticket claimed#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "await_customer begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "await_customer ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "close begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "close ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "writes of a node saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "checkpoint saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "ticket worked on#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "SQLite",
+   "phase": 3,
+   "moment": "ticket put down#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 0,
+   "moment": "ticket accepted#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "ticket claimed#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "read_ticket begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "read_ticket ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "identify_customer begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "identify_customer: GET /customers about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "GET /customers#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "identify_customer: GET /customers answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "identify_customer ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#3",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "look_up_billing begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "look_up_billing: GET /customers/account about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "GET /customers/account#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "look_up_billing: GET /customers/account answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "look_up_billing ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#4",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "apply_policy begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "apply_policy ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#5",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "draft_reply begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "draft_reply ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#6",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "send_reply begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "send_reply: GET /customers/account about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "GET /customers/account#2",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "send_reply: GET /customers/account answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "send_reply: POST /mail about to be sent#1",
+   "kind": "Request about to be sent",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "POST /mail#1",
+   "kind": "Request carried out, answer on its way",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "send_reply: POST /mail answered#1",
+   "kind": "Answer received, nothing saved",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "send_reply ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint about to be saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 1,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#7",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "checkpoint saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "await_customer begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node about to be saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#8",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "ticket worked on#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "ticket put down#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "ticket claimed#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "await_customer begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "await_customer ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "close begins#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "close ends#1",
+   "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node about to be saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint about to be saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "writes of a node saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "checkpoint saved#2",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 3,
+   "moment": "ticket worked on#1",
+   "kind": "In the queue: ticket or answer stored, claimed, put down",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 3,
    "moment": "ticket put down#1",
    "kind": "In the queue: ticket or answer stored, claimed, put down",
    "repeated_requests": 0,

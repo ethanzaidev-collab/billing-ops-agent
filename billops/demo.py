@@ -16,7 +16,7 @@ from mocks import seed
 
 HOME = Path("var/demo")
 FIRST, SECOND = "dana@quillmere.example", "omar@quillmere.example"
-EXPECTED = [("ch_1003", 4900), ("ch_1004", 150_000), ("ch_1009", 4900)]
+EXPECTED = [("ch_1003", 4900), ("ch_1004", 150_000), ("ch_1009", 4900), ("ch_1117", 1200)]
 
 
 def start_world(database: Path, port: int) -> subprocess.Popen:
@@ -97,6 +97,13 @@ def play(home: Path = HOME, port: int = 8261) -> int:
         title("7. A bigger plan")
         billops("run", "--only", "T-1007")
 
+        title("8. Two payments fit, so the customer is asked. The ticket waits for the answer")
+        billops("run", "--only", "T-1008")
+        title("   The answer comes in and continues the same ticket")
+        billops("answer", "T-1008", "The second one please.")
+        billops("work", "--until-idle")
+        billops("show", "T-1008")
+
         title("Where every ticket stands")
         billops("list")
         title("What the payment provider recorded")
@@ -108,8 +115,8 @@ def play(home: Path = HOME, port: int = 8261) -> int:
             amounts = " + ".join(usd(refund["amount_cents"]) for refund in refunds)
             print(f"  {charge}  requests: {requests}  refunds: {len(refunds)}  {amounts}")
         recorded = sorted((refund["charge_id"], refund["amount_cents"]) for refund in ledger["refunds"])
-        if recorded != EXPECTED or len(ledger["mail"]) != 7 or code != faults.EXIT_CODE:
-            print(f"\nThis is not how the demo should end. Expected {EXPECTED} and 7 replies", flush=True)
+        if recorded != EXPECTED or len(ledger["mail"]) != 9 or code != faults.EXIT_CODE:
+            print(f"\nThis is not how the demo should end. Expected {EXPECTED} and 9 replies", flush=True)
             return 1
     finally:
         world.terminate()

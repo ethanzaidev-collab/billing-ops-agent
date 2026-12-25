@@ -4,6 +4,7 @@ Needs Google Chrome and `pip install -r requirements-e2e.txt`; skipped without t
 SHOTS=directory keeps a picture of every state.
 """
 
+import json
 import os
 import subprocess
 import sys
@@ -185,8 +186,26 @@ def test_7_the_rest_and_the_figures(page):
     expect(page.locator(".reply")).to_contain_text("January 3, 2027")
     page.get_by_role("link", name="Figures").click()
     expect(page.get_by_text("80 of 80")).to_be_visible()
-    expect(page.locator(".figures")).to_contain_text("1,044")
+    kills = len(json.loads(Path("evals/results/faults.json").read_text())["cells"])
+    expect(page.locator(".figures")).to_contain_text(f"{kills:,}")
     shot(page, "15_figures")
+
+
+def test_7b_a_question_and_the_customers_answer(page):
+    send(page, "December payment")
+    expect(page.locator(".open-entry")).to_contain_text("We asked: Which payment do you mean?")
+    expect(page.locator(".open-entry")).to_contain_text("in 6 days")
+    expect(page.locator(".index a[aria-current]")).to_contain_text("Waits for the customer")
+    before = record(page)
+    shot(page, "17_asked")
+    page.get_by_label("Answer as the customer").fill("The second one please.")
+    page.get_by_role("button", name="Send the answer").click()
+    expect(page.locator(".ledger tfoot .amount")).to_have_text("$12.00")
+    expect(page.locator(".letter .answer")).to_contain_text("The second one please.")
+    expect(page.locator(".ledger")).to_contain_text("Read the answer")
+    page.wait_for_timeout(1200)
+    assert [row for row in record(page) if row not in before] == [["ch_1117", "1×", "$12.00"]]
+    shot(page, "18_answered")
 
 
 def test_8_text_from_outside_stays_text(page, desk):

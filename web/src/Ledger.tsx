@@ -10,6 +10,7 @@ export function Ledger({
   steps,
   total,
   waiting,
+  waitingFor = "Approval",
   selected,
   select,
   detail,
@@ -17,6 +18,7 @@ export function Ledger({
   steps: Step[];
   total?: number;
   waiting?: ReactNode;
+  waitingFor?: string;
   selected?: number | null;
   select?: (index: number) => void;
   detail?: ReactNode;
@@ -41,7 +43,7 @@ export function Ledger({
           <Fragment key={index}>
             <tr className={selected === index ? "chosen" : undefined}>
               <th scope="row">
-                {step.node === steps[index - 1]?.node && step.node === "read_ticket" ? null : select ? (
+                {step.node === steps[index - 1]?.node && step.node.startsWith("read_") ? null : select ? (
                   <button className="step" aria-expanded={selected === index} onClick={() => select(index)}>
                     {NODES[step.node] ?? step.node}
                   </button>
@@ -66,7 +68,7 @@ export function Ledger({
         ))}
         {waiting && (
           <tr className="open-entry">
-            <th scope="row">Approval</th>
+            <th scope="row">{waitingFor}</th>
             <td className="empty" />
             <td className="empty" />
             <td className="person" data-author={AUTHORS.person}>

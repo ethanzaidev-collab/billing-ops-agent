@@ -24,7 +24,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from billops import rehearsal
-from billops.runner import NotAccepted, NotFound, Runner, Ticket, cost_of, open_runner
+from billops.runner import Answer, NotAccepted, NotFound, Runner, Ticket, cost_of, open_runner, status_of
 from billops.settings import DEFAULT_MODELS, ROOT
 
 bearer = HTTPBearer(auto_error=False)
@@ -155,6 +155,11 @@ def create_app(runner: Runner | None = None, playground: Any = None) -> FastAPI:
     async def take_in(ticket: Ticket, runner: Desk, _: Intake) -> dict[str, Any]:
         return {"id": ticket.id, "new": await runner.accept(ticket)}
 
+    @app.post("/api/tickets/{ticket_id}/answers", status_code=202)
+    async def take_answer(ticket_id: str, answer: Answer, runner: Desk, _: Intake) -> dict[str, Any]:
+        """The customer's answer to a question of ours. Which ticket it belongs to is for the mail system to know."""
+        return {"id": answer.id, "new": await runner.answer(ticket_id, answer)}
+
     @app.get("/api/tickets")
     async def tickets(runner: Desk, _: Reviewer) -> list[dict[str, Any]]:
         return [overview(row) for row in await runner.store.tickets()]
@@ -167,6 +172,12 @@ def create_app(runner: Runner | None = None, playground: Any = None) -> FastAPI:
         question = snapshot.interrupts[0] if snapshot.interrupts else None
         if question and await runner.store.answer(ticket_id, question.id):
             question = None  # answered, a worker is about to carry on
+        approval = question.value if question and question.value["kind"] == "approval" else None
+        asked = None
+        if question and question.value["kind"] == "answer":
+            await runner.read_clock()
+            left = question.value["due_at"] - runner.clock.now().timestamp()
+            asked = {**question.value["asked"], "seconds_left": left}
         return {
             **overview(row),
             "ticket": json.loads(row["content"]),
@@ -174,7 +185,12 @@ def create_app(runner: Runner | None = None, playground: Any = None) -> FastAPI:
             "steps": steps,
             "events": await runner.store.events(ticket_id),
             "reply": snapshot.values.get("reply"),
-            "approval": question.value if question else None,
+            "approval": approval,
+            "asked": asked,
+            "answers": [
+                {"received_on": answer["received_on"], "body": answer["body"]}
+                for answer in snapshot.values.get("answers", [])
+            ],
             "cost": cost_of(steps),
         }
 
@@ -195,7 +211,7 @@ def create_app(runner: Runner | None = None, playground: Any = None) -> FastAPI:
         for row in await runner.store.tickets():
             if row["queue"] == "idle" and json.loads(row["summary"]).get("status") == "waiting":
                 snapshot = await runner.snapshot(row["id"])
-                if snapshot.interrupts and snapshot.interrupts[0].value["reviewer"] == reviewer:
+                if status_of(snapshot) == "waiting" and snapshot.interrupts[0].value["reviewer"] == reviewer:
                     question, ticket = snapshot.interrupts[0].value, snapshot.values["ticket"]
                     left = question["due_at"] - runner.clock.now().timestamp() if question["due_at"] else None
                     waiting.append(

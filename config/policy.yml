@@ -10,6 +10,10 @@ refund_window_days:
 prorated_plans: [team, business]   # yearly plans whose unused whole months can be refunded after the window
 plans: [solo, team, business]
 
+# When something is missing, the customer is asked. Their answer continues the same ticket.
+answer_wait_days: 7                # after that the ticket is closed, and a later answer is a new ticket
+questions_at_most: 2               # still unclear after that many answers: a colleague takes over
+
 clauses:
   duplicate:
     title: "2.1 Charged twice"

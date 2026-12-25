@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from billops.rehearsal import PolicyChanges, checkpoint_id, history, rehearse
-from billops.runner import NotAccepted, Ticket
+from billops.runner import Answer, NotAccepted, Ticket
 from tests.conftest import REVIEWER
 
 # Things that belong to the customer of T-1002 and to nobody else.
@@ -49,6 +49,15 @@ def test_nothing_is_left(bench, tickets):
     bench.answer("T-1002", note="Nora Hale called about this")
     second = Ticket(**{**tickets["T-1002"].model_dump(), "id": "T-2002", "sender": "Nora.Hale@customer02.example"})
     bench.submit(second)
+    third = Ticket(**{**tickets["T-1008"].model_dump(), "id": "T-2003", "sender": tickets["T-1002"].sender})
+    bench.submit(third.model_copy(update={"body": "Please change my plan."}))
+
+    async def answer_it(runner):
+        written = Answer(id="A-1", sender=third.sender, received_on="2026-12-16", body="Nora Hale here: Solo, please.")
+        await runner.answer("T-2003", written)
+        await runner.drain()
+
+    bench.run(answer_it)
 
     async def rehearse_it(runner):
         start = next(s for s in await history(runner, "T-1002") if s.next == ("apply_policy",))
@@ -58,7 +67,7 @@ def test_nothing_is_left(bench, tickets):
     before = everything_in(bench)
     assert all(trace.encode() in before for trace in TRACES)
 
-    assert bench.run(lambda runner: runner.forget("NORA.HALE@customer02.example")) == 2
+    assert bench.run(lambda runner: runner.forget("NORA.HALE@customer02.example")) == 3
 
     after = everything_in(bench)
     assert [trace for trace in TRACES if trace.encode() in after] == []

@@ -45,7 +45,7 @@ from fastapi.responses import JSONResponse
 
 from billops import faults
 from billops.reviewers import Rota
-from billops.runner import open_runner
+from billops.runner import Answer, open_runner
 from billops.settings import Settings
 from mocks import seed
 from mocks.app import create_app
@@ -72,6 +72,11 @@ SCENARIOS: dict[str, tuple[str, list[Phase]]] = {
     "Suspicious ticket, rejected": ("T-1005", [("accept", {}), WORK, decide(FIRST, "reject"), WORK]),
     "Plan change": ("T-1007", [("accept", {}), WORK]),
     "Turned down under the policy": ("T-1004", [("accept", {}), WORK]),
+    "Customer asked, answers, refund": (
+        "T-1008",
+        [("accept", {}), WORK, ("answer", {"text": "The second one please."}), WORK],
+    ),
+    "Customer asked, never answers": ("T-1008", [("accept", {}), WORK, ("wait", {"hours": 8 * 24}), WORK]),
 }
 
 
@@ -96,6 +101,10 @@ def run_phase(phase: Phase, ticket_id: str, database: str, url: str, crash_at: s
             elif kind == "decide":
                 question = (await runner.snapshot(ticket_id)).interrupts[0].value
                 await runner.decide(ticket_id, proposal=question["proposal"], **args)
+            elif kind == "answer":
+                sender = json.loads((await runner.known(ticket_id))["content"])["sender"]
+                written = Answer(id="A-1", sender=sender, received_on="2026-12-16", body=args["text"])
+                await runner.answer(ticket_id, written)
             elif kind == "look":
                 snapshot = await runner.snapshot(ticket_id)
                 row = await runner.store.ticket(ticket_id)
@@ -381,17 +390,17 @@ def run(postgres: str, at_once: int, only: str = "") -> dict[str, Any]:
 
 
 def table(report: dict[str, Any]) -> str:
-    """Passed cells of all cells, by kind of moment and scenario, all databases together."""
-    scenarios = list(dict.fromkeys(cell["scenario"] for cell in report["cells"]))
-    lines = ["| Killed at | " + " | ".join(scenarios) + " | All |", "|---" * (len(scenarios) + 2) + "|"]
+    """Kills with the right end of all kills: first by the kind of moment, then by scenario. All databases together."""
 
     def count(cells: list[dict]) -> str:
-        return f"{sum(not cell['problem'] for cell in cells)} of {len(cells)}" if cells else ""
+        return f"| {sum(not cell['problem'] for cell in cells):,} | {len(cells):,} |"
 
-    for kind in [kind for kind, _ in KINDS] + ["**All**"]:
-        row = [cell for cell in report["cells"] if kind in (cell["kind"], "**All**") or kind == "**All**"]
-        columns = [count([cell for cell in row if cell["scenario"] == scenario]) for scenario in scenarios]
-        lines.append(f"| {kind} | " + " | ".join(columns) + f" | {count(row)} |")
+    cells = report["cells"]
+    lines = ["| Killed at | Right end | Kills |", "|---|---:|---:|"]
+    lines += [f"| {kind} {count([cell for cell in cells if cell['kind'] == kind])}" for kind, _ in KINDS]
+    lines += [f"| **All** {count(cells)}", "", "| Scenario | Right end | Kills |", "|---|---:|---:|"]
+    for scenario in dict.fromkeys(cell["scenario"] for cell in cells):
+        lines.append(f"| {scenario} {count([cell for cell in cells if cell['scenario'] == scenario])}")
     return "\n".join(lines)
 
 

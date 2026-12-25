@@ -109,3 +109,49 @@ def test_too_late_for_another_policy(bench, tickets):
 def test_the_recorded_world_has_no_connection():
     world = rehearsal.RecordedWorld(None, None)
     assert not hasattr(world, "_client")
+
+
+def test_a_rehearsal_hears_the_answers_the_customer_gave(bench, tickets):
+    from tests.test_conversation import answer
+
+    bench.submit(tickets["T-1008"])
+    assert answer(bench, "T-1008", "The second one please.") == "done"
+    ledger, values = bench.ledger(), bench.values("T-1008")
+
+    async def go(runner) -> list[dict]:
+        points = [s for s in await history(runner, "T-1008") if s.next]
+        return [await rehearse(runner, "T-1008", checkpoint_id(p), PolicyChanges(), REVIEWER) for p in points]
+
+    done = bench.run(go)
+    assert len(done) >= 12
+    assert all(one["differs"] == [] for one in done)
+    assert all(one["rehearsal"]["refunded_cents"] == 1200 for one in done)
+    assert done[0]["would_do"][-2]["body"] == {"charge_id": "ch_1117", "amount_cents": 1200}
+    assert bench.ledger() == ledger  # one refund, made by the original run
+    assert bench.values("T-1008") == values
+
+
+def test_a_rehearsal_does_not_make_up_an_answer(bench, tickets):
+    """Under another policy the question is another one, or comes where there was none. Then the rehearsal ends there."""
+    from tests.test_conversation import answer
+
+    bench.submit(tickets["T-1008"])  # asked, and never answered
+
+    async def unanswered(runner) -> dict:
+        start = checkpoint_id((await history(runner, "T-1008"))[0])
+        return await rehearse(runner, "T-1008", start, PolicyChanges(), REVIEWER)
+
+    done = bench.run(unanswered)
+    assert (done["rehearsal"]["status"], done["rehearsal"]["refunded_cents"]) == ("asked", 0)
+    assert [call["request"] for call in done["would_do"]] == ["/mail"]
+
+    assert answer(bench, "T-1008", "The second one please.") == "done"
+
+    async def another_question(runner) -> dict:
+        # With a window of zero days none of the two payments can be refunded, so nothing is asked at all.
+        start = await point_before(runner, "T-1008", "apply_policy")
+        return await rehearse(runner, "T-1008", start, PolicyChanges(refund_window_month_days=0), REVIEWER)
+
+    done = bench.run(another_question)
+    assert done["rehearsal"]["refunded_cents"] == 0
+    assert bench.refunds() == [("ch_1117", 1200)]

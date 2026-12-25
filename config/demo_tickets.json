@@ -47,5 +47,12 @@
     "received_on": "2026-12-15",
     "subject": "Bigger plan",
     "body": "There are four of us now. Can you upgrade me to the Team plan?"
+  },
+  {
+    "id": "T-1008",
+    "sender": "ben.marsh@customer39.example",
+    "received_on": "2026-12-15",
+    "subject": "December payment",
+    "body": "I stopped using the app at the end of November. Please refund my December payment."
   }
 ]

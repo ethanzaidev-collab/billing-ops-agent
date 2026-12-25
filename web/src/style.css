@@ -381,6 +381,23 @@ button.step:hover {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+.answer {
+  padding-left: 1rem;
+  border-left: 2px solid var(--rule-strong);
+}
+.as-customer {
+  display: grid;
+  grid-template-columns: minmax(0, 28rem) auto;
+  gap: 0.4rem 0.75rem;
+  justify-content: start;
+  align-items: center;
+}
+.as-customer :is(label, p) {
+  grid-column: 1 / -1;
+}
+.as-customer label {
+  font-weight: 650;
+}
 .reply {
   max-width: 46rem;
   display: grid;

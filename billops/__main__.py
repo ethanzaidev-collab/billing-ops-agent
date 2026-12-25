@@ -9,12 +9,13 @@ import json
 import os
 import signal
 import sys
+import uuid
 from datetime import timedelta
 from pathlib import Path
 
 from billops import rehearsal
 from billops.policy import usd
-from billops.runner import NotAccepted, Runner, Ticket, open_runner
+from billops.runner import Answer, NotAccepted, Runner, Ticket, open_runner
 from billops.settings import ROOT
 
 TICKETS = ROOT / "config" / "demo_tickets.json"
@@ -36,9 +37,14 @@ async def print_timeline(runner: Runner, ticket_id: str) -> None:
     snapshot = await runner.snapshot(ticket_id)
     print_steps(snapshot.values.get("steps", []))
     for question in snapshot.interrupts:
+        if question.value["kind"] == "answer":
+            print(f"  WAITING for the customer's answer, for {question.value['wait_days']} days at most")
+            continue
         print(f"  WAITING for {question.value['reviewer']}: {question.value['action']}")
         for reason in question.value["reasons"]:
             print(f"{'':29}{reason}")
+    for answer in snapshot.values.get("answers", []):
+        print(f"  The customer answered: {answer['body']}")
     if row["queue"] == "failed":
         print(f"  FAILED: {row['last_error']}")
     if snapshot.values.get("reply"):
@@ -98,10 +104,17 @@ async def main(args: argparse.Namespace) -> None:
                 if person is None or person["role"] != "reviewer":
                     raise NotAccepted("That is not a reviewer's token. `token` issues one.")
                 snapshot = await runner.snapshot(args.id)
-                proposal = snapshot.interrupts[0].value["proposal"] if snapshot.interrupts else "-" * 16
+                waiting = await runner.status(args.id) == "waiting"
+                proposal = snapshot.interrupts[0].value["proposal"] if waiting else "-" * 16
                 amount = getattr(args, "amount_cents", None)
                 await runner.decide(args.id, person["person"], args.command, proposal, amount, args.note)
                 print(f"{args.id}: stored. A worker carries on from here.")
+            case "answer":
+                sender = json.loads((await runner.known(args.id))["content"])["sender"]
+                day = runner.clock.now().date().isoformat()
+                written = Answer(id=f"A-{uuid.uuid4().hex[:12]}", sender=sender, received_on=day, body=args.text)
+                await runner.answer(args.id, written)
+                print(f"{args.id}: answer stored. A worker carries on from here.")
             case "retry":
                 await runner.retry(args.id, "command line")
             case "rehearse":
@@ -149,6 +162,9 @@ def parse(argv: list[str]) -> argparse.Namespace:
         command.add_argument("--note", default="")
         if name == "approve":
             command.add_argument("--amount-cents", type=int, help="refund less than proposed")
+    answer = commands.add_parser("answer", help="hand in the customer's answer to a question, as their mail would")
+    answer.add_argument("id")
+    answer.add_argument("text")
     commands.add_parser("retry", help="give a failed ticket another try").add_argument("id")
     rehearse = commands.add_parser("rehearse", help="run a ticket again under another policy; nothing is carried out")
     rehearse.add_argument("id")

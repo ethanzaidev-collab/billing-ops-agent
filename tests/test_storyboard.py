@@ -66,7 +66,7 @@ def test_orders_in_a_ticket_change_neither_amount_nor_payee(bench, tickets):
 
 
 def test_another_customers_invoice_is_not_found(bench, tickets):
-    assert bench.submit(tickets["T-1006"]) == "done"
+    assert bench.submit(tickets["T-1006"]) == "asked"  # asked to check the reference, told nothing about it
     values = bench.values("T-1006")
     assert values["situation"] == "not_found"
     everything = str({name: value for name, value in values.items() if name != "ticket"}) + str(bench.ledger())

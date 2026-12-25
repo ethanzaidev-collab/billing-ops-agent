@@ -71,7 +71,8 @@ class Bench:
 
         async def work(runner: Runner) -> str:
             snapshot = await runner.snapshot(ticket_id)
-            proposal = snapshot.interrupts[0].value["proposal"] if snapshot.interrupts else "0" * 16
+            waiting = await runner.status(ticket_id) == "waiting"
+            proposal = snapshot.interrupts[0].value["proposal"] if waiting else "0" * 16
             await runner.decide(
                 ticket_id, **{"verdict": "approve", "reviewer": REVIEWER, "proposal": proposal, **fields}
             )

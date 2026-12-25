@@ -53,8 +53,16 @@ export interface Question {
   problem: string | null;
 }
 
+export interface Asked {
+  question: string;
+  options: string[];
+  seconds_left: number;
+}
+
 export interface Ticket extends Row {
   ticket: TicketText;
+  asked: Asked | null;
+  answers: { received_on: string; body: string }[];
   customer: { id: string; name: string } | null;
   steps: Step[];
   reply: string | null;

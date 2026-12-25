@@ -1,6 +1,6 @@
 """Takes tickets in, works on them, hands in answers and picks up what a dead worker left behind.
 
-One ticket is one LangGraph thread. Whoever moves a thread forward holds the lease on its ticket, so no two processes
+One ticket is one LangGraph thread, however many questions and answers it takes. Whoever moves a thread forward holds the lease on its ticket, so no two processes
 ever run the same graph at the same time. An answer to an approval is stored first and applied by a worker afterwards:
 the first answer wins, and it survives a crash in between.
 """
@@ -23,7 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from billops import faults
 from billops.clock import Clock
-from billops.graph import SYSTEM, ApprovalAnswer, Deps, approval_problem, build_graph
+from billops.graph import SYSTEM, ApprovalAnswer, CustomerAnswer, Deps, approval_problem, build_graph
 from billops.models import ModelRefused, ModelUnavailable, Price, make_model
 from billops.policy import Policy
 from billops.reviewers import Rota, new_token, same_person, token_hash
@@ -31,7 +31,7 @@ from billops.settings import DEFAULT_MODELS, Settings
 from billops.store import Claim, Store, open_store, ticket_thread
 from billops.tools import ProviderUnavailable, ToolRefused, World
 
-Status = Literal["new", "stopped", "waiting", "done"]
+Status = Literal["new", "stopped", "waiting", "asked", "done"]  # waiting: for a reviewer; asked: for the customer
 TEMPORARY = (ProviderUnavailable, ModelUnavailable, NodeTimeoutError)
 MAX_FAILURES = 5
 
@@ -56,6 +56,28 @@ class Ticket(BaseModel):
     @classmethod
     def without_nul(cls, text: str | None) -> str | None:
         return text.replace("\x00", "") if text else text  # PostgreSQL cannot store it
+
+
+class Answer(BaseModel):
+    """What the customer wrote back to a question of ours. The mail system says which ticket it belongs to."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(pattern=r"^[A-Za-z0-9-]{1,40}$")
+    sender: str = Field(min_length=3, max_length=200)
+    received_on: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    body: str = Field(max_length=10_000)
+
+    @field_validator("received_on")
+    @classmethod
+    def real_day(cls, day: str) -> str:
+        date.fromisoformat(day)
+        return day
+
+    @field_validator("sender", "body")
+    @classmethod
+    def without_nul(cls, text: str) -> str:
+        return text.replace("\x00", "")
 
 
 class NotAccepted(Exception):
@@ -187,7 +209,7 @@ class Runner:
             step: Any
             if status == "done":
                 return snapshot
-            if status == "waiting":
+            if status in ("waiting", "asked"):
                 answer = await self._answer_to(ticket_id, snapshot)
                 if answer is None:
                     return snapshot
@@ -200,9 +222,12 @@ class Runner:
         question = snapshot.interrupts[0]
         due_at = question.value["due_at"]
         if due_at is not None and due_at <= self.clock.now().timestamp():
-            # Goes through the same door as a reviewer's answer. If theirs was first, theirs counts.
-            passed_on = ApprovalAnswer(verdict="pass_on", reviewer=SYSTEM, proposal=question.value["proposal"])
-            await self.store.put_answer(ticket_id, question.id, passed_on.model_dump())
+            # Goes through the same door as a person's answer. If theirs was first, theirs counts.
+            if question.value["kind"] == "answer":
+                silence: BaseModel = CustomerAnswer(kind="none")
+            else:
+                silence = ApprovalAnswer(verdict="pass_on", reviewer=SYSTEM, proposal=question.value["proposal"])
+            await self.store.put_answer(ticket_id, question.id, silence.model_dump())
         return await self.store.answer(ticket_id, question.id)
 
     async def drain(self) -> int:
@@ -246,7 +271,7 @@ class Runner:
         """
         await self.known(ticket_id)
         snapshot = await self.snapshot(ticket_id)
-        if not snapshot.interrupts:
+        if status_of(snapshot) != "waiting":
             raise NotAccepted(f"Ticket {ticket_id} is not waiting for an approval")
         answer = ApprovalAnswer(
             verdict=verdict, reviewer=reviewer, proposal=proposal, amount_cents=amount_cents, note=note
@@ -262,6 +287,30 @@ class Runner:
         faults.point("answer stored")
         await self.store.signal(ticket_id)
         faults.point("answer announced")
+
+    async def answer(self, ticket_id: str, answer: Answer) -> bool:
+        """Hands in the customer's answer to our question. Safe to repeat. True if it is new."""
+        row = await self.known(ticket_id)
+        if not same_person(answer.sender, row["sender"]):
+            await self.store.log(ticket_id, "mail", "An answer from another address was refused")
+            raise NotAccepted("Only the sender of a ticket can answer for it")
+        snapshot = await self.snapshot(ticket_id)
+        if status_of(snapshot) != "asked":
+            if any(
+                entry["id"] == answer.id and entry["body"] == answer.body
+                for entry in snapshot.values.get("answers", [])
+            ):
+                return False  # the same mail, delivered once more
+            raise NotAccepted(f"Ticket {ticket_id} is not waiting for an answer from the customer")
+        question = snapshot.interrupts[0]
+        content = CustomerAnswer(kind="answer", id=answer.id, received_on=answer.received_on, body=answer.body)
+        new = await self.store.put_answer(ticket_id, question.id, content.model_dump())
+        if not new and await self.store.answer(ticket_id, question.id) != content.model_dump():
+            raise NotAccepted("This question was answered already")
+        faults.point("answer stored")
+        await self.store.signal(ticket_id)
+        faults.point("answer announced")
+        return new
 
     async def retry(self, ticket_id: str, who: str) -> None:
         await self.known(ticket_id)
@@ -305,7 +354,7 @@ def status_of(snapshot: StateSnapshot) -> Status:
     if snapshot.created_at is None:
         return "new"
     if snapshot.interrupts:
-        return "waiting"
+        return "asked" if snapshot.interrupts[0].value["kind"] == "answer" else "waiting"
     # Not `snapshot.next`: that is empty already when the last node has run and its result is saved but not yet part of
     # a checkpoint. A process that dies right there leaves a ticket that looks finished and is not.
     return "stopped" if snapshot.tasks else "done"
@@ -325,7 +374,7 @@ def cost_of(steps: list[dict[str, Any]]) -> dict[str, Any]:
 
 def summary_of(snapshot: StateSnapshot) -> dict[str, Any]:
     values = snapshot.values
-    question = snapshot.interrupts[0].value if snapshot.interrupts else None
+    question = snapshot.interrupts[0].value if status_of(snapshot) == "waiting" else None
     result = values.get("result") or {}
     return {
         "status": status_of(snapshot),

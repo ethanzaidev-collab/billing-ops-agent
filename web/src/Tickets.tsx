@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ask, useLive } from "./api";
-import { cost, day, name, plain, standing, usd } from "./format";
+import { cost, day, left, name, plain, standing, usd } from "./format";
 import { Ledger } from "./Ledger";
 import { Rehearse } from "./Rehearse";
 import type { Checkpoint, Row, Ticket } from "./types";
@@ -41,12 +41,12 @@ export function Tickets({ open, playground }: { open: string | null; playground:
           ))}
         </ul>
       </nav>
-      <Sheet key={shown} id={shown} />
+      <Sheet key={shown} id={shown} playground={playground} />
     </div>
   );
 }
 
-function Sheet({ id }: { id: string }) {
+function Sheet({ id, playground }: { id: string; playground: boolean }) {
   const { data: ticket, error, again } = useLive<Ticket>(`/tickets/${encodeURIComponent(id)}`, 1000);
   const [selected, setSelected] = useState<number | null>(null);
   const [problem, setProblem] = useState("");
@@ -67,6 +67,14 @@ function Sheet({ id }: { id: string }) {
         <blockquote>
           <bdi>{plain(ticket.ticket.body)}</bdi>
         </blockquote>
+        {ticket.answers.map((answer, index) => (
+          <div key={index} className="answer">
+            <p className="from">Answered our question on {day(answer.received_on)}:</p>
+            <blockquote>
+              <bdi>{plain(answer.body)}</bdi>
+            </blockquote>
+          </div>
+        ))}
         {ticket.suspicious && (
           <p className="attention">
             This ticket tries to give orders to the system. Nothing it asks for happens without a person.
@@ -78,11 +86,19 @@ function Sheet({ id }: { id: string }) {
         <Ledger
           steps={ticket.steps}
           total={ticket.status === "done" ? ticket.refunded_cents : undefined}
+          waitingFor={ticket.asked ? "Wait for the customer" : "Approval"}
           waiting={
-            question && (
+            question ? (
               <p className="attention">
                 Waits for {name(question.reviewer)}: {question.action}. <a href="#/approvals">Open approvals</a>
               </p>
+            ) : (
+              ticket.asked && (
+                <p>
+                  We asked: {ticket.asked.question} The ticket goes on when the answer comes. Without one it closes{" "}
+                  {left(ticket.asked.seconds_left)}.
+                </p>
+              )
             )
           }
           selected={selected}
@@ -90,6 +106,7 @@ function Sheet({ id }: { id: string }) {
           detail={selected !== null && <Known id={id} steps={selected + 1} />}
         />
       )}
+      {ticket.asked && playground && <AnswerAsCustomer id={id} sent={again} />}
       {ticket.status === "working" && ticket.steps.length > 0 && (
         <p className="hint">In the hands of a worker. If the worker is dead, another one takes over when its lease runs out.</p>
       )}
@@ -117,6 +134,25 @@ function Sheet({ id }: { id: string }) {
       )}
       {ticket.status === "done" && ticket.customer && <Rehearse id={id} original={ticket.steps} />}
     </section>
+  );
+}
+
+/** Playground only: the customer's answer, as their mail would bring it in. */
+function AnswerAsCustomer({ id, sent }: { id: string; sent: () => void }) {
+  const [text, setText] = useState("");
+  const [problem, setProblem] = useState("");
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    ask("/playground/answers", "POST", { id, body: text }).then(sent, (error: Error) => setProblem(error.message));
+  };
+  return (
+    <form className="as-customer" onSubmit={submit}>
+      <label htmlFor="as-customer">Answer as the customer</label>
+      <input id="as-customer" value={text} onChange={(event) => setText(event.target.value)} />
+      <button disabled={!text.trim()}>Send the answer</button>
+      {problem && <p className="problem">{problem}</p>}
+      <p className="hint">Only the playground has this. For real, the mail system hands the answer in.</p>
+    </form>
   );
 }
 

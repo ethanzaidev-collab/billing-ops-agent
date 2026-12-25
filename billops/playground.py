@@ -12,6 +12,7 @@ import os
 import signal
 import subprocess
 import sys
+import uuid
 from contextlib import suppress
 from datetime import timedelta
 from pathlib import Path
@@ -25,7 +26,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from billops import faults
 from billops.api import PAGE, Desk, Reviewer, create_app, hand_over
 from billops.demo import start_world
-from billops.runner import NotFound, Ticket, open_runner
+from billops.runner import Answer, NotFound, Ticket, open_runner
 from mocks import seed
 
 MOMENT = "execute: POST /refunds answered"
@@ -41,6 +42,13 @@ class DemoTicket(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: str = Field(max_length=40)
+
+
+class DemoAnswer(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(max_length=40)
+    body: str = Field(min_length=1, max_length=2000)
 
 
 class WorkerOrder(BaseModel):
@@ -112,6 +120,15 @@ class Playground:
             if body.id not in self.tickets:
                 raise NotFound(f"There is no demo ticket {body.id}")
             return {"new": await runner.accept(self.tickets[body.id])}
+
+        @app.post("/api/playground/answers", status_code=202)
+        async def answer(body: DemoAnswer, runner: Desk, _: Reviewer) -> dict[str, bool]:
+            """As the customer who sent the ticket, which only a playground lets a reviewer be."""
+            sender = (await runner.known(body.id))["sender"]
+            await runner.read_clock()
+            day = runner.clock.now().date().isoformat()
+            written = Answer(id=f"A-{uuid.uuid4().hex[:12]}", sender=sender, received_on=day, body=body.body)
+            return {"new": await runner.answer(body.id, written)}
 
         @app.post("/api/playground/worker", status_code=202)
         async def worker(body: WorkerOrder, _: Reviewer) -> dict[str, str]:

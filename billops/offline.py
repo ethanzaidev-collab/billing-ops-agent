@@ -19,6 +19,7 @@ from billops.language import SITUATIONS, SITUATIONS_FOR_CUSTOMERS
 TWICE = re.compile(r"\b(twice|two times|double[- ]?charged?|duplicate|charged .{0,20}(again|two))\b", re.I | re.S)
 MOVE = re.compile(r"\b(upgrade|downgrade|switch|move|change)\b.{0,60}\b(solo|team|business|plan)\b", re.I | re.S)
 MONEY_BACK = re.compile(r"\b(refund|money back|reimburse)\b", re.I)
+ORDINALS = {"first": 0, "1st": 0, "second": 1, "2nd": 1, "third": 2, "3rd": 2, "last": 10**6}
 PLAN = re.compile(r"\bto\s+(?:the\s+)?(solo|team|business)\b", re.I)
 
 
@@ -32,7 +33,12 @@ class OfflineModel(BaseChatModel):
     def _generate(self, messages: list[BaseMessage], stop: Any = None, run_manager: Any = None, **_: Any) -> ChatResult:
         task = messages[0].text.splitlines()[0].removeprefix("Task: ")
         request = json.loads(messages[1].text)
-        text = self._read(request) if task == "read_ticket" else self._write(request)
+        if task == "read_ticket":
+            text = self._read(request)
+        elif task == "read_answer":
+            text = self._read_answer(request)
+        else:
+            text = self._write(request)
         return ChatResult(generations=[ChatGeneration(message=AIMessage(text))])
 
     @staticmethod
@@ -54,6 +60,24 @@ class OfflineModel(BaseChatModel):
             "target_plan": plan[1].lower() if plan and intent == "plan_change" else None,
             "suspicious": False,  # left to the check in language.py
         }
+        return json.dumps(facts)
+
+    @classmethod
+    def _read_answer(cls, request: dict[str, Any]) -> str:
+        """What the ticket was about stays; the answer says which payment or which plan."""
+        facts = json.loads(cls._read(request["ticket"]))
+        last = request["exchange"][-1]
+        answer, options = last["answer"], last["options"]
+        charges = sorted(set(re.findall(r"\bch_\w+", answer)))
+        invoices = sorted(set(re.findall(r"\binv_\w+", answer)))
+        position = next((index for word, index in ORDINALS.items() if re.search(rf"\b{word}\b", answer, re.I)), None)
+        if not charges and not invoices and position is not None and options:
+            charges = re.findall(r"\bch_\w+", options[min(position, len(options) - 1)])[:1]
+        if charges or invoices:
+            facts |= {"charge_ids": charges, "invoice_ids": invoices}
+        plan = re.search(r"\b(solo|team|business)\b", answer, re.I)
+        if plan and facts["intent"] == "plan_change":
+            facts["target_plan"] = plan[1].lower()
         return json.dumps(facts)
 
     @staticmethod
