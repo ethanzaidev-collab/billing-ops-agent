@@ -214,7 +214,7 @@ python -m billops playground
 
 Open <http://127.0.0.1:8260> and sign in with a click. The playground starts with fresh synthetic data and eight tickets to send. The last one takes a question, and the playground lets you answer as the customer. It has controls that a real installation does not: kill the worker in the middle of a refund, start a new one, move the clock, change seats. On the right is the payment provider's own record, so you can check for yourself what was paid.
 
-A ticket is shown as a page of an account book with three columns: worked out by code, by the model, by a person. Each entry stands in the column of whoever is answerable for it.
+A ticket is shown as a statement: what the customer wrote, what went back, and a ledger with a line for every step. Each line is marked with who is answerable for it, code, the model or a person, and the money stands in a column of its own.
 
 The same story without a browser:
 
@@ -270,4 +270,4 @@ Set `BILLOPS_TEST_PG_DSN` to a PostgreSQL server where databases can be created,
 
 ## License
 
-MIT, see [LICENSE](LICENSE). LangGraph and its checkpoint packages are MIT as well. The fonts Besley and Public Sans are under the SIL Open Font License.
+MIT, see [LICENSE](LICENSE). LangGraph and its checkpoint packages are MIT as well. The font Instrument Sans is under the SIL Open Font License.

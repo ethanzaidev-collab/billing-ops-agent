@@ -22,6 +22,9 @@ export function Outside({ person, people, switched }: { person: string; people: 
   const { refunds, plan_changes: plans, mail, requests } = state.ledger;
   return (
     <aside className="outside" aria-label="Playground">
+      <p className="about">
+        <strong>Playground</strong> The world around the agent, and controls that only this demo has.
+      </p>
       <section>
         <h2>Send a ticket</h2>
         <ul className="to-send">

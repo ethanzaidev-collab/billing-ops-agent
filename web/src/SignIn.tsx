@@ -14,7 +14,9 @@ export function SignIn({ session, done }: { session: Session; done: () => void }
     ask("/playground/sign-in", "POST", { person }).then(done, (error: Error) => setProblem(error.message));
   return (
     <main className="alone">
-      <h1>Quillmere billing desk</h1>
+      <h1>
+        <span>Quillmere</span> billing desk
+      </h1>
       {session.playground ? (
         <>
           <p>

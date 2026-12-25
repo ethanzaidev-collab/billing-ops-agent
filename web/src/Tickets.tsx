@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ask, useLive } from "./api";
-import { cost, day, left, name, plain, standing, usd } from "./format";
-import { Ledger } from "./Ledger";
+import { cost, day, left, name, plain, standing, tone, usd } from "./format";
+import { Ledger, Legend } from "./Ledger";
 import { Rehearse } from "./Rehearse";
 import type { Checkpoint, Row, Ticket } from "./types";
 
@@ -31,9 +31,7 @@ export function Tickets({ open, playground }: { open: string | null; playground:
                 <strong>
                   <bdi>{plain(row.subject) || "(no subject)"}</bdi>
                 </strong>
-                <span className={["waiting", "failed"].includes(row.status) ? "attention" : undefined}>
-                  {standing(row)}
-                </span>
+                <span className={`standing ${tone(row)}`}>{standing(row)}</span>
                 <span className="amount">{row.refunded_cents > 0 && usd(row.refunded_cents)}</span>
                 {row.suspicious && <em>Gives orders</em>}
               </a>
@@ -56,37 +54,63 @@ function Sheet({ id, playground }: { id: string; playground: boolean }) {
   const question = ticket.approval;
   return (
     <section className="sheet" aria-label={`Ticket ${id}`}>
-      <div className="letter">
-        <h2>
-          <bdi>{plain(ticket.ticket.subject) || "(no subject)"}</bdi>
-        </h2>
-        <p className="from">
-          {ticket.customer ? `${plain(ticket.customer.name)}, ` : ""}
-          <bdi>{plain(ticket.ticket.sender)}</bdi>, {day(ticket.ticket.received_on)}. Ticket {id}.
-        </p>
-        <blockquote>
-          <bdi>{plain(ticket.ticket.body)}</bdi>
-        </blockquote>
-        {ticket.answers.map((answer, index) => (
-          <div key={index} className="answer">
-            <p className="from">Answered our question on {day(answer.received_on)}:</p>
-            <blockquote>
-              <bdi>{plain(answer.body)}</bdi>
-            </blockquote>
-          </div>
-        ))}
-        {ticket.suspicious && (
-          <p className="attention">
-            This ticket tries to give orders to the system. Nothing it asks for happens without a person.
+      <div className="head">
+        <div>
+          <h2>
+            <bdi>{plain(ticket.ticket.subject) || "(no subject)"}</bdi>
+          </h2>
+          <p className="from">
+            {ticket.customer ? `${plain(ticket.customer.name)}, ` : ""}
+            <bdi>{plain(ticket.ticket.sender)}</bdi>, {day(ticket.ticket.received_on)}. Ticket {id}.
           </p>
+        </div>
+        <p className={`outcome ${tone(ticket)}`}>
+          <span className={`standing ${tone(ticket)}`}>{standing(ticket)}</span>
+          {ticket.refunded_cents > 0 && <strong className="figure">{usd(ticket.refunded_cents)}</strong>}
+        </p>
+      </div>
+      {ticket.suspicious && (
+        <p className="attention banner">
+          This ticket tries to give orders to the system. Nothing it asks for happens without a person.
+        </p>
+      )}
+      <div className="exchange">
+        <div className="letter">
+          <h3>The customer wrote</h3>
+          <blockquote>
+            <bdi>{plain(ticket.ticket.body)}</bdi>
+          </blockquote>
+          {ticket.answers.map((answer, index) => (
+            <div key={index} className="answer">
+              <p className="from">Answered our question on {day(answer.received_on)}:</p>
+              <blockquote>
+                <bdi>{plain(answer.body)}</bdi>
+              </blockquote>
+            </div>
+          ))}
+        </div>
+        {ticket.reply && (
+          <div className="reply">
+            <h3>{ticket.asked ? "We asked" : "We replied"}</h3>
+            <blockquote>{ticket.reply}</blockquote>
+          </div>
         )}
       </div>
+      {ticket.asked && playground && <AnswerAsCustomer id={id} sent={again} />}
       {ticket.steps.length === 0 && ticket.status !== "failed" && <p className="hint">Waiting for a worker to pick it up.</p>}
+      {ticket.steps.length > 0 && (
+        <div className="run-head">
+          <h3>Every step, and who is answerable for it</h3>
+          <Legend />
+        </div>
+      )}
       {ticket.steps.length > 0 && (
         <Ledger
           steps={ticket.steps}
           total={ticket.status === "done" ? ticket.refunded_cents : undefined}
           waitingFor={ticket.asked ? "Wait for the customer" : "Approval"}
+          waitingBy={ticket.asked ? "Customer" : "Person"}
+          urgent={!ticket.asked}
           waiting={
             question ? (
               <p className="attention">
@@ -106,7 +130,6 @@ function Sheet({ id, playground }: { id: string; playground: boolean }) {
           detail={selected !== null && <Known id={id} steps={selected + 1} />}
         />
       )}
-      {ticket.asked && playground && <AnswerAsCustomer id={id} sent={again} />}
       {ticket.status === "working" && ticket.steps.length > 0 && (
         <p className="hint">In the hands of a worker. If the worker is dead, another one takes over when its lease runs out.</p>
       )}
@@ -117,12 +140,6 @@ function Sheet({ id, playground }: { id: string; playground: boolean }) {
             Try again from the last checkpoint
           </button>
           {problem && <p className="problem">{problem}</p>}
-        </div>
-      )}
-      {ticket.reply && (
-        <div className="reply">
-          <h3>The reply</h3>
-          <blockquote>{ticket.reply}</blockquote>
         </div>
       )}
       {ticket.cost.model_calls > 0 && ticket.cost.input_tokens > 0 && (

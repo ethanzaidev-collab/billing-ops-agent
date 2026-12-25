@@ -2,15 +2,33 @@ import { Fragment, type ReactNode } from "react";
 import { moment, NODES, plain, usd } from "./format";
 import type { Author, Step } from "./types";
 
-export const AUTHORS: Record<Author, string> = { code: "Worked out by code", model: "By the model", person: "By a person" };
-const ORDER: Author[] = ["code", "model", "person"];
+const WHO: Record<Author, string> = { code: "Code", model: "Model", person: "Person" };
 
-/** One ticket as a page of an account book. An entry stands in the column of whoever is answerable for it. */
+/** Who is answerable for a line: said once above the ledger, then shown by the mark on every line. */
+export function Legend() {
+  return (
+    <ul className="legend" aria-label="Who is answerable for a step">
+      <li>
+        <span className="mark code">Code</span> works it out
+      </li>
+      <li>
+        <span className="mark model">Model</span> reads and words
+      </li>
+      <li>
+        <span className="mark person">Person</span> decides
+      </li>
+    </ul>
+  );
+}
+
+/** One ticket as a ledger: a line for each step, marked with who is answerable for it, and the money in its own column. */
 export function Ledger({
   steps,
   total,
   waiting,
   waitingFor = "Approval",
+  waitingBy = "Person",
+  urgent = true,
   selected,
   select,
   detail,
@@ -19,6 +37,8 @@ export function Ledger({
   total?: number;
   waiting?: ReactNode;
   waitingFor?: string;
+  waitingBy?: string;
+  urgent?: boolean;
   selected?: number | null;
   select?: (index: number) => void;
   detail?: ReactNode;
@@ -28,11 +48,10 @@ export function Ledger({
       <thead>
         <tr>
           <th scope="col">Step</th>
-          {ORDER.map((author) => (
-            <th scope="col" key={author} className={author}>
-              {AUTHORS[author]}
-            </th>
-          ))}
+          <th scope="col" className="by">
+            By
+          </th>
+          <th scope="col">What happened</th>
           <th scope="col" className="amount">
             Amount
           </th>
@@ -41,7 +60,7 @@ export function Ledger({
       <tbody>
         {steps.map((step, index) => (
           <Fragment key={index}>
-            <tr className={selected === index ? "chosen" : undefined}>
+            <tr className={selected === index ? `by-${step.by} chosen` : `by-${step.by}`}>
               <th scope="row">
                 {step.node === steps[index - 1]?.node && step.node.startsWith("read_") ? null : select ? (
                   <button className="step" aria-expanded={selected === index} onClick={() => select(index)}>
@@ -52,28 +71,30 @@ export function Ledger({
                 )}
                 {moment(step.at) !== moment(steps[index - 1]?.at ?? "") && <time dateTime={step.at}>{moment(step.at)}</time>}
               </th>
-              {ORDER.map((author) => (
-                <td key={author} className={step.by === author ? author : "empty"} data-author={AUTHORS[author]}>
-                  {step.by === author && <Entry step={step} />}
-                </td>
-              ))}
-              <td className="amount">{step.amount_cents !== undefined && usd(step.amount_cents)}</td>
+              <td className="by">
+                <span className={`mark ${step.by}`}>{WHO[step.by]}</span>
+              </td>
+              <td className={step.by}>
+                <Entry step={step} />
+              </td>
+              <td className={step.node === "execute" ? "amount paid" : "amount"}>
+                {step.amount_cents !== undefined && usd(step.amount_cents)}
+              </td>
             </tr>
             {selected === index && detail && (
               <tr className="detail">
-                <td colSpan={5}>{detail}</td>
+                <td colSpan={4}>{detail}</td>
               </tr>
             )}
           </Fragment>
         ))}
         {waiting && (
-          <tr className="open-entry">
+          <tr className={urgent ? "open-entry urgent" : "open-entry"}>
             <th scope="row">{waitingFor}</th>
-            <td className="empty" />
-            <td className="empty" />
-            <td className="person" data-author={AUTHORS.person}>
-              {waiting}
+            <td className="by">
+              <span className="mark person">{waitingBy}</span>
             </td>
+            <td className="person">{waiting}</td>
             <td className="amount" />
           </tr>
         )}
@@ -81,7 +102,7 @@ export function Ledger({
       {total !== undefined && (
         <tfoot>
           <tr>
-            <th scope="row" colSpan={4}>
+            <th scope="row" colSpan={3}>
               Paid back
             </th>
             <td className="amount">{usd(total)}</td>

@@ -80,6 +80,15 @@ export function situation(name: string | null): string {
   return (name && SITUATIONS[name]) || "";
 }
 
+export type Tone = "settled" | "urgent" | "open" | "closed";
+
+/** How a ticket stands, for the mark next to it: money or a plan moved, somebody has to act, still on its way, or over. */
+export function tone(row: { status: string; situation: string }): Tone {
+  if (row.status === "waiting" || row.status === "failed") return "urgent";
+  if (row.status !== "done") return "open";
+  return ["refunded", "refunded_in_part", "plan_changed"].includes(row.situation) ? "settled" : "closed";
+}
+
 export function standing(row: { status: string; situation: string; waiting_for: string | null }): string {
   switch (row.status) {
     case "done":

@@ -59,53 +59,73 @@ export function Figures() {
     <div className="figures">
       <section>
         <h2>At the desk</h2>
-        <table>
-          <tbody>
-            {STANDINGS.map(([key, label]) => (
-              <tr key={key}>
-                <th scope="row">{label}</th>
-                <td>{stats.by_status[key] ?? 0}</td>
+        <dl className="strip">
+          <div>
+            <dt>Tickets</dt>
+            <dd>{stats.tickets}</dd>
+          </div>
+          {STANDINGS.map(([key, label]) => (
+            <div key={key} className={key === "waiting" && stats.by_status[key] ? "urgent" : undefined}>
+              <dt>{label}</dt>
+              <dd>{stats.by_status[key] ?? 0}</dd>
+            </div>
+          ))}
+          <div className="settled">
+            <dt>Paid back</dt>
+            <dd>{usd(stats.refunded_cents)}</dd>
+          </div>
+        </dl>
+        <div className="ended">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">How the tickets ended</th>
+                <th scope="col">Tickets</th>
               </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <th scope="row">Tickets</th>
-              <td>{stats.tickets}</td>
-            </tr>
-          </tfoot>
-        </table>
-        <table>
-          <tbody>
-            {Object.entries(stats.by_situation).map(([key, count]) => (
-              <tr key={key}>
-                <th scope="row">{situation(key) || key}</th>
-                <td>{count}</td>
+            </thead>
+            <tbody>
+              {Object.entries(stats.by_situation).map(([key, count]) => (
+                <tr key={key}>
+                  <th scope="row">{situation(key) || key}</th>
+                  <td>{count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">What the model was used for</th>
+                <th scope="col">So far</th>
               </tr>
-            ))}
-            <tr>
-              <th scope="row">Model tokens</th>
-              <td>{(stats.input_tokens + stats.output_tokens).toLocaleString("en-US")}</td>
-            </tr>
-            <tr>
-              <th scope="row">Cost of the model, at list prices</th>
-              <td>{cost(stats.cost_microusd)}</td>
-            </tr>
-          </tbody>
-          <tfoot>
-            <tr>
-              <th scope="row">Paid back</th>
-              <td>{usd(stats.refunded_cents)}</td>
-            </tr>
-          </tfoot>
-        </table>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Tokens, in and out</th>
+                <td>{(stats.input_tokens + stats.output_tokens).toLocaleString("en-US")}</td>
+              </tr>
+              <tr>
+                <th scope="row">Cost at list prices</th>
+                <td>{cost(stats.cost_microusd)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
       {quality?.blind && (
         <section className="wide">
           <h2>How often it is right</h2>
+          <p className="lead">
+            <strong>
+              {quality.blind.test.right + (quality.blind.talks_test?.right ?? 0)} of{" "}
+              {quality.blind.test.tickets + (quality.blind.talks_test?.tickets ?? 0)}
+            </strong>{" "}
+            held-out tickets ended as labelled
+          </p>
           <p>
             120 tickets with labels written beforehand, answered by {quality.blind.test.model} without seeing code or
             labels, and replayed through this program. The prompts were tuned on the first set and frozen before the second.
+            A full score says the set was not hard enough to find a fault, not that there is none.
           </p>
           <Scores first={quality.blind.dev} second={quality.blind.test} />
           {quality.blind.talks_dev && quality.blind.talks_test && (
@@ -129,6 +149,12 @@ export function Figures() {
       {quality?.faults && (
         <section className="wide">
           <h2>What happens when it is killed</h2>
+          <p className="lead">
+            <strong>
+              {right.toLocaleString("en-US")} of {kills.toLocaleString("en-US")}
+            </strong>{" "}
+            kills ended right
+          </p>
           <p>
             The process was killed once at every moment a run passes, on {quality.faults.databases.join(" and ")}. A kill
             counts as survived if the ticket ends as it would have, with every refund, plan change and mail exactly once.

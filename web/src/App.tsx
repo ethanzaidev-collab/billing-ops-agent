@@ -52,7 +52,9 @@ function Desk({ session, person, signedOut }: { session: Session; person: string
   return (
     <div className={session.playground ? "desk with-outside" : "desk"}>
       <header>
-        <h1>Quillmere billing desk</h1>
+        <h1>
+          <span>Quillmere</span> billing desk
+        </h1>
         <nav aria-label="Pages">
           {link("tickets", "Tickets")}
           <a href="#/approvals" aria-current={page === "approvals" ? "page" : undefined}>
@@ -62,7 +64,7 @@ function Desk({ session, person, signedOut }: { session: Session; person: string
         </nav>
         <p className="who">
           {session.offline && (
-            <span title="A few keyword rules stand in for the model. Set a key in .env to use a real one.">
+            <span className="mode" title="A few keyword rules stand in for the model. Set a key in .env to use a real one.">
               Offline mode, no real model
             </span>
           )}
