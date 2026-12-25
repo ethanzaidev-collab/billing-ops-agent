@@ -1,5 +1,5 @@
 # The refund and plan policy of Quillmere, a made-up project-planning app.
-# Code reads the numbers. Customers are quoted the clause texts. The model never sees the numbers as something to apply.
+# Code reads the numbers and puts them into the clause texts, so that what customers are quoted is what is applied.
 version: "2026-11-01"
 
 auto_refund_limit_cents: 10000     # a refund above this waits for a person
@@ -13,19 +13,19 @@ plans: [solo, team, business]
 clauses:
   duplicate:
     title: "2.1 Charged twice"
-    text: "If one invoice was charged more than once, we refund every extra charge in full, up to 90 days after it was made."
+    text: "If one invoice was charged more than once, we refund every extra charge in full, up to {duplicate_days} days after it was made."
   window_month:
     title: "3.1 Monthly plans"
-    text: "A monthly payment can be refunded in full within 14 days of the charge."
+    text: "A monthly payment can be refunded in full within {month_days} days of the charge."
   window_year:
     title: "3.2 Yearly plans"
-    text: "A yearly payment can be refunded in full within 30 days of the charge."
+    text: "A yearly payment can be refunded in full within {year_days} days of the charge."
   prorated:
-    title: "3.3 Yearly Team and Business plans after 30 days"
-    text: "After 30 days, the unused whole months of a yearly Team or Business plan can be refunded once a member of our team has approved it."
+    title: "3.3 Yearly Team and Business plans, later on"
+    text: "After {year_days} days, the unused whole months of a yearly Team or Business plan can be refunded once a member of our team has approved it."
   approval:
     title: "4.1 Approval"
-    text: "Refunds above 100 US dollars are approved by a member of our team."
+    text: "Refunds above {limit} are approved by a member of our team."
   alternative:
     title: "5.1 When a refund is no longer possible"
     text: "You can move to a smaller plan or cancel at any time. Either takes effect at your next renewal, and you keep access until then."

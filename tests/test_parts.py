@@ -13,6 +13,7 @@ from billops import language
 from billops.graph import Deps, build_graph
 from billops.offline import OfflineModel
 from billops.policy import Action, Policy
+from billops.reviewers import Rota
 from billops.tools import CustomerTools, ToolRefused, World
 from mocks import seed
 
@@ -182,7 +183,7 @@ def test_orders_are_noticed(text, expected):
 
 def test_execute_has_one_way_in():
     """`recheck` refuses an action that needs an approval and has none, and there is no way around `recheck`."""
-    drawn = build_graph(Deps(OfflineModel(), World(None), Policy.load()), None).get_graph()
+    drawn = build_graph(Deps(OfflineModel(), World(None), Policy.load(), Rota.load()), None).get_graph()
     assert {edge.source for edge in drawn.edges if edge.target == "execute"} == {"recheck"}
     assert {edge.source for edge in drawn.edges if edge.target == "recheck"} == {"apply_policy", "approval"}
 
@@ -192,7 +193,7 @@ def test_recheck_stops_an_unapproved_action(bench, tickets):
     bench.submit(tickets["T-1002"])
 
     async def skip_approval(runner):
-        config = runner._config("T-1002")
+        config = runner.config("T-1002")
         # Fork as if `approval` had just approved, then take the approval away before `recheck` runs.
         await runner.graph.aupdate_state(config, {"approval": {"verdict": "approve"}}, as_node="approval")
         assert (await runner.snapshot("T-1002")).next == ("recheck",)

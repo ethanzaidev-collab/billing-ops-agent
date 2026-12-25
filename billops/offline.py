@@ -23,6 +23,8 @@ PLAN = re.compile(r"\bto\s+(?:the\s+)?(solo|team|business)\b", re.I)
 
 
 class OfflineModel(BaseChatModel):
+    model_name: str = "offline-rules"
+
     @property
     def _llm_type(self) -> str:
         return "offline-rules"

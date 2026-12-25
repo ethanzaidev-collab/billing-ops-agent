@@ -18,6 +18,10 @@ class ToolRefused(Exception):
     """The request was wrong, here or in the eyes of the provider. Trying again will not help."""
 
 
+class KeyConflict(ToolRefused):
+    """The key was used before, for a request that was not the same. What was asked then has happened, this has not."""
+
+
 class ProviderUnavailable(Exception):
     """No usable answer. The request may or may not have been carried out, so only the same key may be sent again."""
 
@@ -36,6 +40,8 @@ class World:
             raise ProviderUnavailable(f"{method} {path}: {type(error).__name__}") from error
         if response.status_code >= 500 or response.status_code == 429:
             raise ProviderUnavailable(f"{method} {path}: HTTP {response.status_code}")
+        if response.status_code == 409 and key:
+            raise KeyConflict(f"{method} {path}: this key was used for another request")
         if response.status_code >= 400:
             raise ToolRefused(f"{method} {path}: HTTP {response.status_code}")
         return response.json()
@@ -80,6 +86,10 @@ class CustomerTools:
         recipient = (await self.account())["customer"]["email"]
         faults.point("send_reply.before_call")
         message = {"recipient": recipient, "subject": subject, "body": body}
-        answer = await self._world.call("POST", "/mail", key=key, json=message)
+        try:
+            answer = await self._world.call("POST", "/mail", key=key, json=message)
+        except KeyConflict:
+            # The reply went out before a crash, and the address on file has changed since. One reply is enough.
+            answer = {"repeat": True}
         faults.point("send_reply.after_call")
         return answer

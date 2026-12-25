@@ -1,0 +1,9 @@
+# US dollars per million tokens, standard rate, checked on 2026-12-25 at
+# https://platform.claude.com/docs/en/models/overview and https://developers.openai.com/api/docs/pricing
+# Cached input is cheaper and is not accounted for, so the costs shown are upper estimates.
+claude-haiku-5-5: {input: 0.10, output: 0.50}     # listed as "from"
+claude-sonnet-5-6: {input: 2.00, output: 10.00}
+claude-opus-5-6: {input: 4.00, output: 20.00}
+gpt-6-luna: {input: 0.10, output: 0.50}
+gpt-6.1-terra: {input: 1.00, output: 5.00}
+gpt-6.2-sol: {input: 2.00, output: 10.00}

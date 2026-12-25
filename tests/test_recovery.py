@@ -14,13 +14,13 @@ from billops.demo import start_world
 
 def free_port() -> int:
     with socket.socket() as probe:
-        for port in range(8265, 8270):
+        for port in range(8266, 8270):
             try:
                 probe.bind(("127.0.0.1", port))
                 return port
             except OSError:
                 continue
-    pytest.fail("No free port between 8265 and 8269")
+    pytest.fail("No free port between 8266 and 8269")
 
 
 @pytest.mark.parametrize(
@@ -35,13 +35,14 @@ def free_port() -> int:
 def test_killed_worker_loses_nothing_and_repeats_nothing(bench, tmp_path, place, refund_requests, mail_requests):
     port = free_port()
     url = f"http://127.0.0.1:{port}"
-    env = {**os.environ, "BILLOPS_DB": str(bench.agent_db), "WORLD_URL": url}
+    env = {**os.environ, "BILLOPS_DB": bench.database, "WORLD_URL": url, "BILLOPS_LEASE_SECONDS": "1"}
+    env["LLM_PROVIDER"] = "offline"
     command = [sys.executable, "-m", "billops"]
     world = start_world(tmp_path / "world.db", port)
     try:
         killed = subprocess.run([*command, "run", "--only", "T-1001"], env={**env, "BILLOPS_CRASH_AT": place})
         assert killed.returncode == faults.EXIT_CODE
-        subprocess.run([*command, "recover"], env=env, check=True)
+        subprocess.run([*command, "work", "--until-idle"], env=env, check=True)
         ledger = httpx.get(f"{url}/ledger").json()
     finally:
         world.terminate()
@@ -68,23 +69,16 @@ def test_killed_worker_loses_nothing_and_repeats_nothing(bench, tmp_path, place,
 
 def test_ticket_accepted_but_never_started_is_picked_up(bench, tickets):
     """The process died after the ticket was stored and before LangGraph wrote its first checkpoint."""
-    ticket = tickets["T-1001"]
-
-    async def only_store(runner):
-        import json
-
-        content = json.dumps(ticket.model_dump(), sort_keys=True)
-        await runner._db.execute("INSERT INTO tickets VALUES (?, ?)", (ticket.id, content))
-        await runner._db.commit()
-
-    bench.run(only_store)
-    assert bench.run(lambda runner: runner.recover()) == {"T-1001": "done"}
+    bench.run(lambda runner: runner.accept(tickets["T-1001"]))
+    assert bench.status("T-1001") == "new"
+    bench.run(lambda runner: runner.drain())
+    assert bench.status("T-1001") == "done"
     assert bench.refunds() == [("ch_1003", 4900)]
 
 
-def test_recovery_leaves_waiting_tickets_alone(bench, tickets):
+def test_workers_leave_waiting_tickets_alone(bench, tickets):
     bench.submit(tickets["T-1002"])
-    assert bench.run(lambda runner: runner.recover()) == {}
+    assert bench.run(lambda runner: runner.drain()) == 0
     assert bench.refunds() == []
 
 
@@ -108,14 +102,55 @@ def test_lost_answer_is_retried_with_the_same_key(bench, tickets):
     assert bench.refunds() == [("ch_1003", 4900)]
 
 
-def test_after_the_last_retry_the_ticket_is_kept_and_can_go_on(bench, tickets):
-    from billops.tools import ProviderUnavailable
+def test_provider_down_for_long_ends_on_the_list_and_can_go_on(bench, tickets):
+    working = bench.transport
+    bench.transport = LostAnswers(working, losses=999)
+    bench.run(lambda runner: runner.accept(tickets["T-1001"]))
+    bench.run(lambda runner: runner.drain())
+    row = bench.run(lambda runner: runner.store.ticket("T-1001"))
+    assert (row["queue"], row["failures"]) == ("failed", 5)
+    assert "ReadTimeout" in row["last_error"]
+    # The provider took the refund at the first attempt; none of the answers came back.
+    assert bench.refunds() == [("ch_1003", 4900)]
+
+    bench.transport = working
+
+    async def another_try(runner):
+        await runner.retry("T-1001", "dana@quillmere.example")
+        await runner.drain()
+
+    bench.run(another_try)
+    assert bench.status("T-1001") == "done"
+    assert bench.refunds() == [("ch_1003", 4900)]
+    assert len(bench.ledger()["mail"]) == 1
+
+
+def test_address_changed_between_the_reply_and_its_checkpoint(bench, tmp_path, tickets):
+    """The reply was sent, the worker died, and the customer has another address when the next worker comes."""
+    import sqlite3
+
+    class DiesAfterMail(httpx.AsyncBaseTransport):
+        def __init__(self, inner):
+            self.inner = inner
+
+        async def handle_async_request(self, request):
+            answer = await self.inner.handle_async_request(request)
+            if request.url.path == "/mail":
+                raise ZeroDivisionError("gone")
+            return answer
 
     working = bench.transport
-    bench.transport = LostAnswers(working, losses=99)
-    with pytest.raises(ProviderUnavailable):
-        bench.submit(tickets["T-1001"])
-    assert bench.run(lambda runner: runner.status("T-1001")) == "stopped"
+    bench.transport = DiesAfterMail(working)
+    bench.submit(tickets["T-1001"])
+    with sqlite3.connect(tmp_path / "world.db") as world:
+        world.execute("UPDATE customers SET email = 'ada@new.example' WHERE id = 'cus_0001'")
     bench.transport = working
-    assert bench.run(lambda runner: runner.recover()) == {"T-1001": "done"}
-    assert bench.refunds() == [("ch_1003", 4900)]
+
+    async def another_try(runner):
+        await runner.retry("T-1001", "dana@quillmere.example")
+        await runner.drain()
+
+    bench.run(another_try)
+    assert bench.status("T-1001") == "done"
+    [mail] = bench.ledger()["mail"]
+    assert mail["recipient"] == tickets["T-1001"].sender

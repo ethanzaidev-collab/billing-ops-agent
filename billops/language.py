@@ -14,6 +14,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 from pydantic import ValidationError
 
+from billops.models import ask
 from billops.policy import Decision, Policy, TicketFacts, usd
 
 READ_TICKET = """Task: read_ticket
@@ -91,7 +92,7 @@ async def read_ticket(model: BaseChatModel, ticket: dict[str, Any]) -> tuple[Tic
     messages = read_ticket_messages(ticket)
     total = {"input_tokens": 0, "output_tokens": 0}
     for _ in range(2):
-        answer = await model.ainvoke(messages)
+        answer = await ask(model, messages)
         total = {name: total[name] + count for name, count in usage_of(answer).items()}
         try:
             facts = TicketFacts.model_validate_json(_strip_fence(answer.text))
@@ -133,7 +134,7 @@ def reply_values(
 
 
 def _quote(policy: Policy, clause: str) -> str:
-    return f'"{policy.clauses[clause].text}" ({policy.clauses[clause].title})'
+    return f'"{policy.text(clause)}" ({policy.clauses[clause].title})'
 
 
 def draft_reply_messages(situation: str, values: dict[str, str]) -> list[BaseMessage]:

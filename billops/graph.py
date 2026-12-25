@@ -4,7 +4,7 @@ Every branch is a plain function of the state. The model never chooses where to 
 
     read_ticket -> identify_customer -> look_up_billing -> apply_policy
         -> (nothing to do)  -> draft_reply
-        -> (needs approval) -> approval -> recheck
+        -> (needs approval) -> approval -> recheck      (approval -> approval when it passes to the next reviewer)
         -> (otherwise)      -> recheck -> execute -> draft_reply -> send_reply -> END
 
 `execute` has one way in, from `recheck`, and `recheck` lets nothing through that needs an approval and has none.
@@ -15,7 +15,7 @@ from __future__ import annotations
 import operator
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any, Literal, TypedDict
 
 from langchain_core.language_models import BaseChatModel
@@ -27,16 +27,20 @@ from langgraph.types import RetryPolicy, interrupt
 from pydantic import BaseModel, ConfigDict, Field
 
 from billops import language
+from billops.models import ModelRefused, ModelUnavailable, Price, ask
 from billops.policy import Action, Decision, Policy, TicketFacts, decide, usd
+from billops.reviewers import Rota, same_person
 from billops.tools import CustomerTools, ProviderUnavailable, ToolRefused, World
+
+SYSTEM = "system"  # answers that no person gave: a deadline that passed
 
 
 class ApprovalAnswer(BaseModel):
-    """What a reviewer sends back. LangGraph checks the shape on resume; `approval_problem` checks the content."""
+    """What the graph is resumed with. LangGraph checks the shape; `approval_problem` checks the content."""
 
     model_config = ConfigDict(extra="forbid")
 
-    verdict: Literal["approve", "reject"]
+    verdict: Literal["approve", "reject", "pass_on"]
     reviewer: str = Field(min_length=1, max_length=100)
     proposal: str = Field(min_length=16, max_length=16)
     amount_cents: int | None = Field(default=None, gt=0)
@@ -53,6 +57,8 @@ class State(TypedDict, total=False):
     decision: dict[str, Any]
     approval: dict[str, Any] | None
     approval_problem: str | None
+    reviewer: str | None  # who has to answer
+    asked_at: str  # since when, which sets the deadline
     action: dict[str, Any] | None  # what will be carried out, after approval and recheck
     result: dict[str, Any]
     situation: str
@@ -65,6 +71,9 @@ class Deps:
     model: BaseChatModel
     world: World
     policy: Policy
+    rota: Rota
+    price: Price = Price()
+    rehearsal: bool = False  # a what-if run: answers to approvals are assumptions, not decisions
     now: Callable[[], datetime] = lambda: datetime.now(UTC)
     node_timeout: float = 60.0
     retry_wait: float = 0.5
@@ -79,8 +88,12 @@ def approval_problem(state: State, answer: ApprovalAnswer) -> str | None:
     proposal = proposal_of(state)
     if answer.proposal != proposal.digest:
         return "This answer belongs to a different proposal."
-    if answer.reviewer.strip().lower() == state["ticket"]["sender"].strip().lower():
+    if answer.verdict == "pass_on":
+        return None if answer.reviewer == SYSTEM else "Only the system passes an approval on."
+    if any(same_person(answer.reviewer, state["ticket"].get(role)) for role in ("sender", "filed_by")):
         return "Nobody can approve their own ticket."
+    if not same_person(answer.reviewer, state["reviewer"]):
+        return "This approval is with another reviewer."
     if answer.amount_cents is not None:
         if answer.verdict == "reject" or proposal.type != "refund":
             return "An amount only goes with the approval of a refund."
@@ -104,8 +117,8 @@ def after_policy(state: State) -> Literal["draft_reply", "approval", "recheck"]:
 
 
 def after_approval(state: State) -> Literal["approval", "recheck", "draft_reply"]:
-    if state.get("approval_problem"):
-        return "approval"  # asked again in a fresh run of the node: one interrupt per run
+    if state.get("approval") is None:
+        return "approval"  # not answered yet: asked again in a fresh run of the node, one interrupt per run
     return "recheck" if state["approval"]["verdict"] == "approve" else "draft_reply"
 
 
@@ -127,6 +140,9 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
         """One line of the timeline. It is part of the state, so it is saved with the step it describes, or not at all."""
         return {"node": node, "by": by, "at": deps.now().isoformat(timespec="seconds"), "what": what, **extra}
 
+    def used(usage: dict[str, int]) -> dict[str, Any]:
+        return {"usage": usage, "cost_microusd": deps.price.cost(usage)}
+
     def tools(state: State) -> CustomerTools:
         return CustomerTools(deps.world, state["customer"]["id"])
 
@@ -143,7 +159,10 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
         what = f"Asks for: {facts.intent.replace('_', ' ')}"
         if facts.suspicious:
             what += ". Suspicious: the ticket tries to give orders"
-        return {"facts": facts.model_dump(), "steps": [step("read_ticket", "model", what, usage=usage)]}
+        return {
+            "facts": facts.model_dump(),
+            "steps": [step("read_ticket", "model", what, basis=[state["ticket"]["subject"]], **used(usage))],
+        }
 
     async def identify_customer(state: State) -> State:
         # The sender's address comes from the mail system. An address or name inside the text counts for nothing.
@@ -170,19 +189,32 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
         basis = [*(deps.policy.clauses[name].title for name in decision.clauses), *decision.evidence]
         line = step("apply_policy", "code", what, basis=basis + decision.approval_reasons, policy=deps.policy.digest)
         situation = situation_for(decision, TicketFacts.model_validate(state["facts"]))
-        return {"decision": decision.model_dump(), "situation": situation, "steps": [line]}
+        update: State = {"decision": decision.model_dump(), "situation": situation, "steps": [line]}
+        if decision.needs_approval:
+            update["reviewer"] = deps.rota.next(state["ticket"])
+            update["asked_at"] = deps.now().isoformat()
+            if update["reviewer"] is None:
+                raise ToolRefused("This needs an approval, and no reviewer is allowed to give it")
+        return update
 
     async def approval(state: State) -> State:
         # Everything above the interrupt runs again on resume, so there is nothing there but reading the state.
         decision, proposal = state["decision"], proposal_of(state)
+        successor = deps.rota.next(state["ticket"], after=state["reviewer"])
+        deadline = datetime.fromisoformat(state["asked_at"]) + timedelta(hours=deps.rota.approval_timeout_hours)
         answer = interrupt(
             {
                 "proposal": proposal.digest,
+                "reviewer": state["reviewer"],
+                "due_at": deadline.timestamp() if successor else None,  # the last on the list keeps it
                 "action": describe(proposal),
                 "amount_cents": proposal.amount_cents,
                 "reasons": decision["approval_reasons"],
                 "evidence": decision["evidence"],
-                "policy": [deps.policy.clauses[name].model_dump() for name in decision["clauses"]],
+                "policy": [
+                    {"title": deps.policy.clauses[name].title, "text": deps.policy.text(name)}
+                    for name in decision["clauses"]
+                ],
                 "problem": state.get("approval_problem"),
             },
             response_schema=ApprovalAnswer,
@@ -191,10 +223,16 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
         if problem:
             line = step("approval", "code", f"Answer from {answer.reviewer} not accepted: {problem}")
             return {"approval": None, "approval_problem": problem, "steps": [line]}
+        if answer.verdict == "pass_on":
+            line = step("approval", "code", f"No answer from {state['reviewer']} in time. Passed on to {successor}")
+            return {"approval": None, "reviewer": successor, "asked_at": deps.now().isoformat(), "steps": [line]}
         what = "Approved" if answer.verdict == "approve" else "Rejected"
         if answer.amount_cents is not None and answer.amount_cents != proposal.amount_cents:
             what += f", lowered from {usd(proposal.amount_cents)} to {usd(answer.amount_cents)}"
-        line = step("approval", "person", f"{what} by {answer.reviewer}", note=answer.note)
+        if deps.rehearsal:
+            line = step("approval", "code", f"Assumed for this rehearsal: {what.lower()}")
+        else:
+            line = step("approval", "person", f"{what} by {answer.reviewer}", note=answer.note)
         situation = "declined" if answer.verdict == "reject" else state["situation"]
         return {"approval": answer.model_dump(), "approval_problem": None, "situation": situation, "steps": [line]}
 
@@ -226,7 +264,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
         except ToolRefused as error:
             line = step("execute", "code", f"Refused: {error}. Left to a person.")
             return {"result": {}, "situation": "hand_off", "steps": [line]}
-        what = describe(action, done=True)
+        what = f"Would be carried out now: {describe(action)}" if deps.rehearsal else describe(action, done=True)
         if answer["repeat"]:
             what += " (it had been recorded before, nothing was done twice)"
         if action.type == "plan_change":
@@ -241,28 +279,33 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
     async def draft_reply(state: State) -> State:
         situation, decision = state["situation"], Decision.model_validate(state["decision"])
         values = language.reply_values(situation, decision, state.get("result") or {}, state["account"], deps.policy)
-        answer = await deps.model.ainvoke(language.draft_reply_messages(situation, values))
+        messages = language.draft_reply_messages(situation, values)
         values["first_name"] = state["customer"]["name"].split()[0]
+        usage = {"input_tokens": 0, "output_tokens": 0}
         try:
+            answer = await ask(deps.model, messages)
+            usage = language.usage_of(answer)
             reply = language.fill_in(answer.text, values)
-            line = step("draft_reply", "model", "Reply worded, figures put in by code", usage=language.usage_of(answer))
-        except language.ModelMisbehaved as error:
+            line = step("draft_reply", "model", "Reply worded, figures put in by code", **used(usage))
+        except (language.ModelMisbehaved, ModelRefused, ModelUnavailable) as error:
+            # The money may have moved already. The customer hears about it whether or not the model is well.
             reply = language.fallback_reply(situation, values)
-            line = step(
-                "draft_reply", "code", f"Draft refused, fixed text used. {error}", usage=language.usage_of(answer)
-            )
+            line = step("draft_reply", "code", f"Fixed text used. {error}", **used(usage))
         return {"reply": reply, "steps": [line]}
 
     async def send_reply(state: State) -> State:
         ticket_id = state["ticket"]["id"]
         await tools(state).send_mail(f"mail:{ticket_id}", f"Your billing request {ticket_id}", state["reply"])
-        return {"steps": [step("send_reply", "code", "Reply sent to the address on file")]}
+        what = "Not sent, this is a rehearsal" if deps.rehearsal else "Reply sent to the address on file"
+        return {"steps": [step("send_reply", "code", what)]}
 
     async def close(state: State) -> State:
         return {"steps": [step("close", "code", f"Closed: {state['situation'].replace('_', ' ')}")]}
 
     retry = RetryPolicy(
-        max_attempts=3, initial_interval=deps.retry_wait, retry_on=(ProviderUnavailable, NodeTimeoutError)
+        max_attempts=3,
+        initial_interval=deps.retry_wait,
+        retry_on=(ProviderUnavailable, ModelUnavailable, NodeTimeoutError),
     )
     graph = StateGraph(State)
     for node in (

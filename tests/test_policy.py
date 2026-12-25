@@ -137,13 +137,15 @@ def test_facts_have_no_room_for_an_amount_or_a_payee():
     assert set(TicketFacts.model_fields) == {"intent", "invoice_ids", "charge_ids", "target_plan", "suspicious"}
 
 
-def test_clause_texts_agree_with_the_numbers():
-    texts = {name: clause.text for name, clause in POLICY.clauses.items()}
-    assert f"{POLICY.duplicate_window_days} days" in texts["duplicate"]
-    assert f"{POLICY.refund_window_days['month']} days" in texts["window_month"]
-    assert f"{POLICY.refund_window_days['year']} days" in texts["window_year"]
-    assert f"{POLICY.refund_window_days['year']} days" in texts["prorated"]
-    assert f"{POLICY.auto_refund_limit_cents // 100} US dollars" in texts["approval"]
+def test_clause_texts_quote_the_numbers_in_force():
+    changed = POLICY.model_copy(
+        update={"refund_window_days": {"month": 21, "year": 45}, "auto_refund_limit_cents": 25_000}
+    )
+    assert "within 14 days" in POLICY.text("window_month")
+    assert "within 21 days" in changed.text("window_month")
+    assert "within 45 days" in changed.text("window_year")
+    assert "$250.00" in changed.text("approval")
+    assert not any("{" in POLICY.text(name) for name in POLICY.clauses)
 
 
 def test_usd():

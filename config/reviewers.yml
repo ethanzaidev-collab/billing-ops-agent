@@ -1,0 +1,6 @@
+# Who decides, in this order. If nobody answers in time, the approval passes to the next one on the list.
+approval_timeout_hours: 24
+reviewers:
+  - dana@quillmere.example
+  - omar@quillmere.example
+  - priya@quillmere.example

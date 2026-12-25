@@ -49,6 +49,15 @@ class Policy(BaseModel):
     plans: list[str]
     clauses: dict[str, Clause]
 
+    def text(self, clause: str) -> str:
+        """A clause as customers and reviewers read it, with the numbers that are in force."""
+        return self.clauses[clause].text.format(
+            duplicate_days=self.duplicate_window_days,
+            month_days=self.refund_window_days["month"],
+            year_days=self.refund_window_days["year"],
+            limit=usd(self.auto_refund_limit_cents),
+        )
+
     @cached_property
     def digest(self) -> str:
         return hashlib.sha256(self.model_dump_json().encode()).hexdigest()[:12]

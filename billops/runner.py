@@ -1,32 +1,38 @@
-"""Starts, resumes and recovers tickets. One ticket is one LangGraph thread.
+"""Takes tickets in, works on them, hands in answers and picks up what a dead worker left behind.
 
-The `tickets` table only remembers which tickets were accepted. Where a ticket stands is read from its checkpoint and
-nowhere else. The table is needed because a process that dies before the first checkpoint leaves no thread behind.
+One ticket is one LangGraph thread. Whoever moves a thread forward holds the lease on its ticket, so no two processes
+ever run the same graph at the same time. An answer to an approval is stored first and applied by a worker afterwards:
+the first answer wins, and it survives a crash in between.
 """
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import json
-import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Coroutine
 from contextlib import asynccontextmanager
-from pathlib import Path
+from dataclasses import replace
+from datetime import timedelta
 from typing import Any, Literal
 
-import aiosqlite
 import httpx
-from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
-from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
+from langgraph.errors import NodeTimeoutError
 from langgraph.types import Command, StateSnapshot
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from billops.graph import ApprovalAnswer, Deps, approval_problem, build_graph
-from billops.offline import OfflineModel
+from billops.clock import Clock
+from billops.graph import SYSTEM, ApprovalAnswer, Deps, approval_problem, build_graph
+from billops.models import ModelRefused, ModelUnavailable, Price, make_model
 from billops.policy import Policy
-from billops.tools import World
+from billops.reviewers import Rota, new_token, same_person, token_hash
+from billops.settings import Settings
+from billops.store import Claim, Store, open_store, ticket_thread
+from billops.tools import ProviderUnavailable, ToolRefused, World
 
-DEFAULT_WORLD_URL = "http://127.0.0.1:8261"
 Status = Literal["new", "stopped", "waiting", "done"]
+TEMPORARY = (ProviderUnavailable, ModelUnavailable, NodeTimeoutError)
+MAX_FAILURES = 5
 
 
 class Ticket(BaseModel):
@@ -37,104 +43,288 @@ class Ticket(BaseModel):
     received_on: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
     subject: str = Field(max_length=300)
     body: str = Field(max_length=10_000)
+    filed_by: str | None = Field(default=None, max_length=200)  # a colleague who entered it for the customer
+
+    @field_validator("sender", "subject", "body", "filed_by")
+    @classmethod
+    def without_nul(cls, text: str | None) -> str | None:
+        return text.replace("\x00", "") if text else text  # PostgreSQL cannot store it
 
 
 class NotAccepted(Exception):
     """The request is refused and nothing has changed."""
 
 
-class Runner:
-    def __init__(self, deps: Deps, connection: aiosqlite.Connection):
-        # Nothing but a fixed list of harmless types is ever rebuilt from a checkpoint, whatever its bytes say.
-        serde = JsonPlusSerializer(allowed_msgpack_modules=None)
-        self._db = connection
-        self.graph = build_graph(deps, AsyncSqliteSaver(connection, serde=serde))
+class NotFound(NotAccepted):
+    pass
 
-    @classmethod
-    @asynccontextmanager
-    async def open(cls, database: str | Path, deps: Deps) -> AsyncIterator[Runner]:
-        Path(database).parent.mkdir(parents=True, exist_ok=True)
-        async with aiosqlite.connect(database, timeout=30) as connection:
-            runner = cls(deps, connection)
-            await runner.graph.checkpointer.setup()
-            await connection.execute("CREATE TABLE IF NOT EXISTS tickets (id TEXT PRIMARY KEY, content TEXT NOT NULL)")
-            await connection.commit()
-            yield runner
+
+class LeaseLost(Exception):
+    """This worker was silent for too long, and the ticket belongs to somebody else now."""
+
+
+class Runner:
+    def __init__(self, deps: Deps, store: Store, clock: Clock, lease_seconds: float = 30, demo_clock: bool = False):
+        self.deps = replace(deps, now=clock.now)
+        self.store = store
+        self.clock = clock
+        self.lease_seconds = lease_seconds
+        self.demo_clock = demo_clock
+        self.graph = build_graph(self.deps, store.checkpointer)
+
+    # Looking ---------------------------------------------------------------------------------------------------------
 
     @staticmethod
-    def _config(ticket_id: str) -> dict[str, Any]:
-        return {"configurable": {"thread_id": f"ticket:{ticket_id}"}}
+    def config(ticket_id: str) -> dict[str, Any]:
+        return {"configurable": {"thread_id": ticket_thread(ticket_id)}}
 
     async def snapshot(self, ticket_id: str) -> StateSnapshot:
-        return await self.graph.aget_state(self._config(ticket_id))
+        return await self.graph.aget_state(self.config(ticket_id))
 
     async def status(self, ticket_id: str) -> Status:
-        snapshot = await self.snapshot(ticket_id)
-        if snapshot.created_at is None:
-            return "new"
-        if snapshot.interrupts:
-            return "waiting"
-        return "stopped" if snapshot.next else "done"
+        return status_of(await self.snapshot(ticket_id))
 
-    async def ticket_ids(self) -> list[str]:
-        async with self._db.execute("SELECT id FROM tickets ORDER BY rowid") as cursor:
-            return [row[0] for row in await cursor.fetchall()]
+    async def known(self, ticket_id: str) -> dict[str, Any]:
+        ticket = await self.store.ticket(ticket_id)
+        if ticket is None:
+            raise NotFound(f"There is no ticket {ticket_id}")
+        return ticket
+
+    # Taking in -------------------------------------------------------------------------------------------------------
+
+    async def accept(self, ticket: Ticket) -> bool:
+        """Safe to repeat: a ticket id is accepted once, and only with one content. True if it is new."""
+        content = json.dumps(ticket.model_dump(), sort_keys=True)
+        new = await self.store.add_ticket(ticket.id, content, ticket.sender.strip().lower())
+        if not new and (await self.known(ticket.id))["content"] != content:
+            raise NotAccepted(f"Ticket {ticket.id} exists with a different content")
+        return new
 
     async def submit(self, ticket: Ticket) -> Status:
-        """Safe to repeat: a ticket id is accepted once, and only with one content."""
-        content = json.dumps(ticket.model_dump(), sort_keys=True)
-        await self._db.execute("INSERT OR IGNORE INTO tickets VALUES (?, ?)", (ticket.id, content))
-        await self._db.commit()
-        if await self._content(ticket.id) != content:
-            raise NotAccepted(f"Ticket {ticket.id} exists with a different content")
-        return await self.advance(ticket.id)
+        await self.accept(ticket)
+        await self.work_on_one(ticket.id)
+        return await self.status(ticket.id)
 
-    async def _content(self, ticket_id: str) -> str:
-        async with self._db.execute("SELECT content FROM tickets WHERE id = ?", (ticket_id,)) as cursor:
-            row = await cursor.fetchone()
-        if row is None:
-            raise NotAccepted(f"There is no ticket {ticket_id}")
-        return row[0]
+    # Working ---------------------------------------------------------------------------------------------------------
 
-    async def advance(self, ticket_id: str) -> Status:
-        """Runs a ticket until it is done or waits for a person, from wherever its last checkpoint is."""
-        content = await self._content(ticket_id)
-        status = await self.status(ticket_id)
-        if status in ("new", "stopped"):
-            start = {"ticket": json.loads(content)} if status == "new" else None
-            await self.graph.ainvoke(start, self._config(ticket_id), durability="sync")
-        return await self.status(ticket_id)
+    async def _claim(self, ticket_id: str | None = None) -> Claim | None:
+        if self.demo_clock:
+            self.clock.offset = timedelta(seconds=float(await self.store.setting("clock_offset_seconds", "0")))
+        return await self.store.claim(self.lease_seconds, self.clock.now().timestamp(), ticket_id)
 
-    async def recover(self) -> dict[str, Status]:
-        """LangGraph keeps the checkpoints but restarts nothing by itself. This does, for every ticket left behind."""
-        left = [
-            ticket_id for ticket_id in await self.ticket_ids() if await self.status(ticket_id) in ("new", "stopped")
-        ]
-        return {ticket_id: await self.advance(ticket_id) for ticket_id in left}
+    async def work_on_one(self, ticket_id: str | None = None) -> bool:
+        """Takes one ticket and brings it as far as it goes. False if there is nothing to do right now."""
+        claim = await self._claim(ticket_id)
+        if claim is None:
+            return False
+        try:
+            snapshot = await self._while_leased(claim, self._advance(claim.ticket_id))
+        except LeaseLost:
+            return True  # not ours any more: hands off, whoever has it carries on
+        except TEMPORARY as error:
+            failures = (await self.known(claim.ticket_id))["failures"] + 1
+            wait = self.deps.retry_wait * 2**failures if failures < MAX_FAILURES else None
+            await self.store.give_up(claim, _describe(error), wait)
+        except (ToolRefused, ModelRefused) as error:
+            await self.store.give_up(claim, _describe(error), None)
+        except Exception as error:  # a bug must cost one ticket, not the worker
+            await self.store.give_up(claim, _describe(error), None)
+        else:
+            due_at = snapshot.interrupts[0].value["due_at"] if snapshot.interrupts else None
+            await self.store.release(claim, summary_of(snapshot), due_at)
+        return True
 
-    async def answer(self, ticket_id: str, answer: ApprovalAnswer) -> Status:
-        """Resumes a waiting ticket. A finished ticket has to be refused here: LangGraph would accept a second resume
-        without a word and return the old result."""
-        await self._content(ticket_id)
+    async def _while_leased(self, claim: Claim, work: Coroutine[Any, Any, StateSnapshot]) -> StateSnapshot:
+        """Runs `work` and keeps renewing the lease. If that fails, the work is stopped at once."""
+
+        async def keep_lease() -> None:
+            while await self.store.renew(claim, self.lease_seconds):
+                await asyncio.sleep(self.lease_seconds / 3)
+
+        job, keeper = asyncio.ensure_future(work), asyncio.ensure_future(keep_lease())
+        try:
+            await asyncio.wait({job, keeper}, return_when=asyncio.FIRST_COMPLETED)
+            if job.done():
+                return job.result()
+            raise LeaseLost(claim.ticket_id)
+        finally:
+            for task in (job, keeper):
+                task.cancel()
+                with contextlib.suppress(asyncio.CancelledError, Exception):
+                    await task
+
+    async def _advance(self, ticket_id: str) -> StateSnapshot:
+        """From the last checkpoint to the end, or to a question nobody has answered yet."""
+        content = json.loads((await self.known(ticket_id))["content"])
+        while True:
+            snapshot = await self.snapshot(ticket_id)
+            status = status_of(snapshot)
+            step: Any
+            if status == "done":
+                return snapshot
+            if status == "waiting":
+                answer = await self._answer_to(ticket_id, snapshot)
+                if answer is None:
+                    return snapshot
+                step = Command(resume={snapshot.interrupts[0].id: answer})
+            else:
+                step = {"ticket": content} if status == "new" else None
+            await self.graph.ainvoke(step, self.config(ticket_id), durability="sync")
+
+    async def _answer_to(self, ticket_id: str, snapshot: StateSnapshot) -> dict[str, Any] | None:
+        question = snapshot.interrupts[0]
+        due_at = question.value["due_at"]
+        if due_at is not None and due_at <= self.clock.now().timestamp():
+            # Goes through the same door as a reviewer's answer. If theirs was first, theirs counts.
+            passed_on = ApprovalAnswer(verdict="pass_on", reviewer=SYSTEM, proposal=question.value["proposal"])
+            await self.store.put_answer(ticket_id, question.id, passed_on.model_dump())
+        return await self.store.answer(ticket_id, question.id)
+
+    async def drain(self) -> int:
+        """Works until nothing is ready, waiting for other workers' leases and for retries. Returns the number of turns."""
+        turns = 0
+        while True:
+            if await self.work_on_one():
+                turns += 1
+            elif await self.store.busy():
+                await asyncio.sleep(0.05)
+            else:
+                return turns
+
+    async def work(self, stop: asyncio.Event, at_once: int = 4, idle_wait: float = 0.5) -> None:
+        """A worker: up to `at_once` tickets at a time, until `stop` is set. Turns that have begun are finished."""
+
+        async def hand() -> None:
+            while not stop.is_set():
+                if not await self.work_on_one():
+                    with contextlib.suppress(TimeoutError):
+                        await asyncio.wait_for(stop.wait(), idle_wait)
+
+        async with asyncio.TaskGroup() as hands:
+            for _ in range(at_once):
+                hands.create_task(hand())
+
+    # Deciding --------------------------------------------------------------------------------------------------------
+
+    async def decide(
+        self,
+        ticket_id: str,
+        reviewer: str,
+        verdict: Literal["approve", "reject"],
+        proposal: str,
+        amount_cents: int | None = None,
+        note: str = "",
+    ) -> None:
+        """Hands in a reviewer's answer. `reviewer` is who signed in, never what a request claims.
+
+        A finished ticket has to be refused here: LangGraph would accept a second resume without a word.
+        """
+        await self.known(ticket_id)
         snapshot = await self.snapshot(ticket_id)
         if not snapshot.interrupts:
             raise NotAccepted(f"Ticket {ticket_id} is not waiting for an approval")
+        answer = ApprovalAnswer(
+            verdict=verdict, reviewer=reviewer, proposal=proposal, amount_cents=amount_cents, note=note
+        )
         problem = approval_problem(snapshot.values, answer)
+        if problem is None and not await self.store.put_answer(
+            ticket_id, snapshot.interrupts[0].id, answer.model_dump()
+        ):
+            problem = "This approval was answered already."
         if problem:
+            await self.store.log(ticket_id, reviewer, f"Tried to {verdict}, not accepted: {problem}")
             raise NotAccepted(problem)
-        resume = Command(resume={snapshot.interrupts[0].id: answer.model_dump()})
-        await self.graph.ainvoke(resume, self._config(ticket_id), durability="sync")
-        return await self.status(ticket_id)
+        await self.store.signal(ticket_id)
+
+    async def retry(self, ticket_id: str, who: str) -> None:
+        await self.known(ticket_id)
+        if not await self.store.revive(ticket_id):
+            raise NotAccepted(f"Ticket {ticket_id} is not on the list of failed tickets")
+        await self.store.log(ticket_id, who, "Asked for another try")
+
+    # People ----------------------------------------------------------------------------------------------------------
+
+    async def issue_token(self, person: str, role: Literal["reviewer", "intake"] = "reviewer") -> str:
+        person = person.strip().lower()
+        if role == "reviewer" and person not in self.deps.rota.reviewers:
+            raise NotAccepted(f"{person} is not in config/reviewers.yml")
+        token, hashed = new_token()
+        await self.store.add_token(hashed, person, role)
+        return token
+
+    async def who_is(self, token: str) -> dict[str, Any] | None:
+        person = await self.store.person(token_hash(token))
+        if person and person["role"] == "reviewer" and person["person"] not in self.deps.rota.reviewers:
+            return None  # taken off the list: the token is worth nothing from that moment
+        return person
+
+    # Forgetting ------------------------------------------------------------------------------------------------------
+
+    async def forget(self, email: str, patience: float = 10) -> int:
+        """Erases every ticket of one customer with all that was derived from it. Returns how many there were."""
+        found = [ticket["id"] for ticket in await self.store.tickets() if same_person(ticket["sender"], email)]
+        for ticket_id in found:
+            deadline = asyncio.get_running_loop().time() + patience
+            while not (claim := await self.store.claim_to_erase(ticket_id, self.lease_seconds)):
+                if asyncio.get_running_loop().time() > deadline:
+                    raise NotAccepted(f"Ticket {ticket_id} is being worked on. Nothing after it was erased; try again.")
+                await asyncio.sleep(0.05)
+            await self.store.erase(claim)
+        await self.store.compact()
+        return len(found)
+
+
+def status_of(snapshot: StateSnapshot) -> Status:
+    if snapshot.created_at is None:
+        return "new"
+    if snapshot.interrupts:
+        return "waiting"
+    return "stopped" if snapshot.next else "done"
+
+
+def cost_of(steps: list[dict[str, Any]]) -> dict[str, Any]:
+    """Tokens and cost of a run. The cost is None if the price of a call is not known."""
+    calls = [step for step in steps if "usage" in step]
+    costs = [step["cost_microusd"] for step in calls]
+    return {
+        "model_calls": len(calls),
+        "input_tokens": sum(step["usage"]["input_tokens"] for step in calls),
+        "output_tokens": sum(step["usage"]["output_tokens"] for step in calls),
+        "cost_microusd": None if None in costs else sum(costs),
+    }
+
+
+def summary_of(snapshot: StateSnapshot) -> dict[str, Any]:
+    values = snapshot.values
+    question = snapshot.interrupts[0].value if snapshot.interrupts else None
+    result = values.get("result") or {}
+    return {
+        "status": status_of(snapshot),
+        "situation": values.get("situation", ""),
+        "suspicious": (values.get("facts") or {}).get("suspicious", False),
+        "waiting_for": question["reviewer"] if question else None,
+        "proposal": question["action"] if question else None,
+        "refunded_cents": result.get("amount_cents", 0),
+        **cost_of(values.get("steps", [])),
+    }
+
+
+def _describe(error: Exception) -> str:
+    return f"{type(error).__name__}: {error}"
 
 
 @asynccontextmanager
-async def open_runner(database: str | Path | None = None, world_url: str | None = None) -> AsyncIterator[Runner]:
-    """A runner set up from the environment."""
-    provider = os.environ.get("LLM_PROVIDER", "offline")
-    if provider != "offline":
-        raise SystemExit(f"LLM_PROVIDER={provider} is not supported yet. Only the offline stand-in is.")
-    url = world_url or os.environ.get("WORLD_URL", DEFAULT_WORLD_URL)
-    async with httpx.AsyncClient(base_url=url, timeout=10) as client:
-        deps = Deps(model=OfflineModel(), world=World(client), policy=Policy.load())
-        async with Runner.open(database or os.environ.get("BILLOPS_DB", "var/billops.db"), deps) as runner:
-            yield runner
+async def open_runner(settings: Settings | None = None) -> AsyncIterator[Runner]:
+    settings = settings or Settings.load()
+    async with (
+        httpx.AsyncClient(base_url=settings.world_url, timeout=10) as client,
+        open_store(settings.database) as store,
+    ):
+        deps = Deps(
+            model=make_model(settings),
+            world=World(client),
+            policy=Policy.load(),
+            rota=Rota.load(),
+            price=Price.of(settings.model),
+        )
+        yield Runner(deps, store, Clock(), settings.lease_seconds, settings.demo_clock)

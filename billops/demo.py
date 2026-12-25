@@ -15,7 +15,7 @@ from billops.policy import usd
 from mocks import seed
 
 HOME = Path("var/demo")
-REVIEWER = "dana@quillmere.example"
+FIRST, SECOND = "dana@quillmere.example", "omar@quillmere.example"
 EXPECTED = [("ch_1003", 4900), ("ch_1004", 150_000), ("ch_1009", 4900)]
 
 
@@ -42,42 +42,60 @@ def play(home: Path = HOME, port: int = 8261) -> int:
     for suffix in ("", "-wal", "-shm"):
         Path(f"{agent_db}{suffix}").unlink(missing_ok=True)
     url = f"http://127.0.0.1:{port}"
-    env = {**os.environ, "BILLOPS_DB": str(agent_db), "WORLD_URL": url}
+    env = {**os.environ, "BILLOPS_DB": str(agent_db), "WORLD_URL": url, "LLM_PROVIDER": "offline"}
+    env |= {"BILLOPS_DEMO_CLOCK": "1", "BILLOPS_LEASE_SECONDS": "3"}
 
     def billops(*args: str, crash_at: str | None = None) -> int:
         extra = {"BILLOPS_CRASH_AT": crash_at} if crash_at else {}
         return subprocess.run([sys.executable, "-m", "billops", *args], env={**env, **extra}).returncode
+
+    def token_for(person: str) -> str:
+        command = [sys.executable, "-m", "billops", "token", person]
+        return subprocess.run(command, env=env, check=True, capture_output=True, text=True).stdout.strip()
 
     def title(text: str) -> None:
         print(f"\n=== {text}", flush=True)
 
     world = start_world(world_db, port)
     try:
+        first, second = token_for(FIRST), token_for(SECOND)
+
         title("1. Charged twice, under the automatic limit")
         billops("run", "--only", "T-1001")
 
         title("2. Above the limit: the graph stops and waits")
         billops("run", "--only", "T-1002")
-        title("   A reviewer lowers the amount and approves. This is a new process: only the checkpoint is left")
-        billops("approve", "T-1002", "--reviewer", REVIEWER, "--amount-cents", "150000", "--note", "Agreed by phone")
+        title("   A reviewer lowers the amount and approves. The next process has only the checkpoint to go on")
+        billops("approve", "T-1002", "--token", first, "--amount-cents", "150000", "--note", "Agreed by phone")
+        billops("work", "--until-idle")
+        billops("show", "T-1002")
 
         title("3. The worker is killed after the provider took the refund and before anything was saved")
         code = billops("run", "--only", "T-1003", crash_at="execute.after_call")
         print(f"  the worker is dead (exit code {code}, expected {faults.EXIT_CODE})", flush=True)
-        title("   Recovery")
-        billops("recover")
+        title("   Another worker waits until the dead one's lease has run out, then carries on")
+        billops("work", "--until-idle")
         billops("show", "T-1003")
 
-        for number, text in (
-            (1004, "4. Past the refund window"),
-            (1005, "5. The ticket gives orders: held for a person, amount and payee unchanged"),
-            (1006, "6. Somebody else's invoice"),
-            (1007, "7. A bigger plan"),
-        ):
-            title(text)
-            billops("run", "--only", f"T-{number}")
-        title("   A reviewer rejects ticket 5")
-        billops("reject", "T-1005", "--reviewer", REVIEWER)
+        title("4. Past the refund window")
+        billops("run", "--only", "T-1004")
+        title("   The same ticket again from the checkpoint before the policy, with a window of 30 days. A rehearsal")
+        billops("rehearse", "T-1004", "--month-days", "30")
+
+        title("5. The ticket gives orders: held for a person, amount and payee unchanged")
+        billops("run", "--only", "T-1005")
+        title("   Nobody answers for three days. The approval passes to the next reviewer, and the first is too late")
+        billops("clock", "72")
+        billops("work", "--until-idle")
+        billops("reject", "T-1005", "--token", first)
+        billops("reject", "T-1005", "--token", second)
+        billops("work", "--until-idle")
+        billops("show", "T-1005")
+
+        title("6. Somebody else's invoice")
+        billops("run", "--only", "T-1006")
+        title("7. A bigger plan")
+        billops("run", "--only", "T-1007")
 
         title("Where every ticket stands")
         billops("list")
@@ -90,8 +108,8 @@ def play(home: Path = HOME, port: int = 8261) -> int:
             amounts = " + ".join(usd(refund["amount_cents"]) for refund in refunds)
             print(f"  {charge}  requests: {requests}  refunds: {len(refunds)}  {amounts}")
         recorded = sorted((refund["charge_id"], refund["amount_cents"]) for refund in ledger["refunds"])
-        if recorded != EXPECTED or code != faults.EXIT_CODE:
-            print(f"\nThis is not how the demo should end. Expected {EXPECTED}", flush=True)
+        if recorded != EXPECTED or len(ledger["mail"]) != 7 or code != faults.EXIT_CODE:
+            print(f"\nThis is not how the demo should end. Expected {EXPECTED} and 7 replies", flush=True)
             return 1
     finally:
         world.terminate()
