@@ -42,5 +42,9 @@ jobs:
         run: python -m pytest -q
       - name: Kill the agent at every moment there is, on both databases
         run: python -m evals.faults
+      - name: Replay the stored blind runs
+        run: |
+          python -m evals.blind grade dev --min 40
+          python -m evals.blind grade test --min 80
       - name: Play the demo offline
         run: python -m billops demo

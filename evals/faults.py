@@ -395,6 +395,21 @@ def table(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def put_into_readme(report: dict[str, Any], readme: Path = Path(__file__).parent.parent / "README.md") -> str:
+    """The table and the sentence below it are written by the program, so that they are always those of the last run."""
+    cells = report["cells"]
+    repeats = sum(cell["repeated_requests"] > 0 for cell in cells)
+    block = (
+        f"{table(report)}\n\nIn {repeats} of the {len(cells):,} runs a request had to be sent again. "
+        "The provider answered it and did nothing twice."
+    )
+    start, end = "<!-- faults: start -->\n", "\n<!-- faults: end -->"
+    before, rest = readme.read_text(encoding="utf-8").split(start)
+    text = f"{before}{start}{block}{end}{rest.split(end)[1]}"
+    readme.write_text(text, encoding="utf-8")
+    return text
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--serve-worlds", metavar="DIRECTORY", help=argparse.SUPPRESS)
@@ -419,7 +434,7 @@ def main() -> int:
     if args.write:
         RESULTS.mkdir(exist_ok=True)
         (RESULTS / "faults.json").write_text(json.dumps(report, indent=1) + "\n")
-        (RESULTS / "faults.md").write_text(table(report) + "\n")
+        put_into_readme(report)
     return 1 if failed else 0
 
 

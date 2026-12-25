@@ -237,3 +237,12 @@ def test_checkpoints_rebuild_no_unknown_class(bench):
     serde = bench.run(read)
     kind, data = serde.dumps_typed(Action(type="refund", idempotency_key="k"))
     assert not isinstance(serde.loads_typed((kind, data)), Action)
+
+
+def test_a_refund_that_was_not_made_is_never_announced(bench, tickets):
+    facts, lie = '{"intent": "refund"}', "Hi {first_name}, we have refunded your payment. {policy} {alternative}"
+    bench.model = GenericFakeChatModel(messages=iter([AIMessage(facts), AIMessage(lie)]))
+    assert bench.submit(tickets["T-1004"]) == "done"
+    [mail] = bench.ledger()["mail"]
+    assert "we have refunded" not in mail["body"]
+    assert "cannot refund" in mail["body"]

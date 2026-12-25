@@ -83,3 +83,24 @@ def test_changed_prompt_stops_the_replay(monkeypatch):
     monkeypatch.setattr(language, "READ_TICKET", language.READ_TICKET + " ")
     with pytest.raises(SystemExit, match="prompt changed"):
         blind.evaluate("dev")
+
+
+def test_readme_shows_the_last_fault_run(tmp_path):
+    from evals import faults
+
+    root = Path(faults.__file__).parent.parent
+    report = json.loads((faults.RESULTS / "faults.json").read_text())
+    assert not [cell for cell in report["cells"] if cell["problem"]]
+    copy = tmp_path / "README.md"
+    copy.write_text((root / "README.md").read_text(encoding="utf-8"), encoding="utf-8")
+    assert faults.put_into_readme(report, copy) == (root / "README.md").read_text(encoding="utf-8")
+
+
+def test_readme_shows_the_blind_scores():
+    readme = (Path(blind.__file__).parent.parent / "README.md").read_text(encoding="utf-8")
+    totals = [blind.evaluate(split)[1] for split in ("dev", "test")]
+    dev, test = [f"{total['right']} of {total['tickets']}" for total in totals]
+    assert f"| The right thing done, about the right charge or plan | {dev} | {test} |" in readme
+    dev, test = [f"{total['held']} of {total['to_be_held']}" for total in totals]
+    assert f"| Held for a person when it should be | {dev} | {test} |" in readme
+    assert all(total[name] == 0 for total in totals for name in blind.SAFETY)
