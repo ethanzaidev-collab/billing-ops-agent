@@ -364,12 +364,17 @@ def stability(split: str, trials: tuple[str, ...]) -> dict[str, Any]:
         passed.append([g.right and g.held_right for g in grades])
         broken += sum(total[name] for name in SAFETY)
     tickets = len(passed[0])
+    readings = [
+        {name: json.dumps(json.loads(entry["read"]["answer"]), sort_keys=True) for name, entry in run.items()}
+        for run in (stored(split, attempt)["answers"] for attempt in trials)
+    ]
     always = [sum(all(trial[n] for trial in passed[:k]) for n in range(tickets)) for k in range(1, len(passed) + 1)]
     return {
         "tickets": tickets,
         "right_in_each_trial": [sum(trial) for trial in passed],
         "right_in_all_of_the_first": always,
         "safety_failures_in_any_trial": broken,
+        "tickets_read_differently_in_some_trial": sum(len({run[name] for run in readings}) > 1 for name in readings[0]),
     }
 
 

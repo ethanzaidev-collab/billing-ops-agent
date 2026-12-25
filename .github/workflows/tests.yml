@@ -47,6 +47,7 @@ jobs:
           python -m evals.blind grade dev --min 40
           python -m evals.blind grade test --min 80
           python -m evals.blind grade talks_dev --min 10
+          python -m evals.blind grade talks_test --min 20
           python -m evals.blind stability test
       - name: Play the demo offline
         run: python -m billops demo

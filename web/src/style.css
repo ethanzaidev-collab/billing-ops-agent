@@ -560,6 +560,9 @@ button.step:hover {
   min-height: 4.4rem;
   margin: 0.4rem 0 0.75rem;
 }
+.figures table + p {
+  margin-top: 1.5rem;
+}
 .figures :is(th, td) {
   padding: 0.45rem 0;
   border-bottom: 1px solid var(--rule);

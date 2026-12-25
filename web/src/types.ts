@@ -142,7 +142,13 @@ export interface BlindScore {
 }
 
 export interface Quality {
-  blind: { dev: BlindScore; test: BlindScore } | null;
+  blind: {
+    dev: BlindScore;
+    test: BlindScore;
+    talks_dev?: BlindScore;
+    talks_test?: BlindScore;
+    test_stability?: { tickets: number; right_in_all_of_the_first: number[] };
+  } | null;
   faults: { databases: string[]; kinds: Record<string, [number, number]>; sent_again: number } | null;
 }
 

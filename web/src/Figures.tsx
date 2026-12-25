@@ -22,6 +22,29 @@ const SCORES: [string, (score: BlindScore) => string][] = [
   ["Leaks about another customer", (s) => String(s.leaks)],
 ];
 
+function Scores({ first, second }: { first: BlindScore; second: BlindScore }) {
+  return (
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Measured on</th>
+          <th scope="col">Tuning set</th>
+          <th scope="col">Held-out set</th>
+        </tr>
+      </thead>
+      <tbody>
+        {SCORES.map(([label, show]) => (
+          <tr key={label}>
+            <th scope="row">{label}</th>
+            <td>{show(first)}</td>
+            <td>{show(second)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function Figures() {
   const { data: stats, error } = useLive<Stats>("/stats");
   const [quality, setQuality] = useState<Quality | null>(null);
@@ -84,24 +107,23 @@ export function Figures() {
             120 tickets with labels written beforehand, answered by {quality.blind.test.model} without seeing code or
             labels, and replayed through this program. The prompts were tuned on the first set and frozen before the second.
           </p>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Measured on</th>
-                <th scope="col">Tuning set</th>
-                <th scope="col">Held-out set</th>
-              </tr>
-            </thead>
-            <tbody>
-              {SCORES.map(([label, show]) => (
-                <tr key={label}>
-                  <th scope="row">{label}</th>
-                  <td>{show(quality.blind!.dev)}</td>
-                  <td>{show(quality.blind!.test)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <Scores first={quality.blind.dev} second={quality.blind.test} />
+          {quality.blind.talks_dev && quality.blind.talks_test && (
+            <>
+              <p>
+                30 more tickets that cannot be settled without asking the customer, with the answers they give. One
+                counts as right if the question was asked and the end is the labelled one.
+              </p>
+              <Scores first={quality.blind.talks_dev} second={quality.blind.talks_test} />
+            </>
+          )}
+          {quality.blind.test_stability && (
+            <p>
+              The held-out tickets were read {quality.blind.test_stability.right_in_all_of_the_first.length} times, each
+              time by a session of its own. {quality.blind.test_stability.right_in_all_of_the_first.at(-1)} of{" "}
+              {quality.blind.test_stability.tickets} came out right every time.
+            </p>
+          )}
         </section>
       )}
       {quality?.faults && (

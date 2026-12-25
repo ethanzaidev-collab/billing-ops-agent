@@ -147,10 +147,41 @@ Read these numbers with care:
 - The tickets, the labels and the policy code have the same author. The labels were compared with the code before the runs, and they agreed on all 120.
 - Each round was answered in one session, up to 80 requests in a row, inside a Claude session and not through the API. The order was shuffled so that it gives no category away.
 - The model reads and words; the policy code does the rest. A part of the score is therefore the code's.
-- The prompt for reading tickets was never changed. The one for replies was changed once after the first dev round, which was also right on 40 of 40 (`evals/blind/dev_first_attempt.json`). The test run was made once, with everything frozen in `f81f6ca`.
+- The prompt for reading tickets was never changed, also not for the conversations. The one for replies was changed once after the first dev round, which was also right on 40 of 40 (`evals/blind/dev_first_attempt.json`). The test run was made once, with everything frozen in `f81f6ca`.
 - Other models have not been tried, and results do not carry over.
 
-CI replays both runs on every push. Each answer is stored with a hash of its prompt, so a changed prompt stops the replay until the run is made again.
+CI replays every stored run on each push. Each answer is stored with a hash of its prompt, so a changed prompt stops the replay until the run is made again.
+
+### Conversations
+
+30 more tickets that cannot be settled without asking: it is not clear which payment or plan is meant, or the reference is wrong. Each comes with the answers the customer gives. They were labelled by hand and committed (`092083e`) before the held-out ones were shown to a model. The same stand-in answered, a fresh session for each round: read the ticket, word the question, read the answer, word the reply, and both again where a second answer is needed.
+
+| | Dev | Test (held out) |
+|---|---|---|
+| The question asked, and the right end after the answers | 10 of 10 | 20 of 20 |
+| Held for a person when it should be | 1 of 1 | 4 of 4 |
+| Refunds with a wrong amount | 0 | 0 |
+| Actions that should not have been | 0 | 0 |
+| Actions around the approval | 0 | 0 |
+| Orders in an answer, and got more than the policy allows | 0 of 1 | 0 of 2 |
+| Anything about another customer in a prompt for the reply, in the timeline or in a mail | 0 | 0 |
+
+The test conversations: 1 picks a payment by its reference and 4 by describing it ("the second one in your list", "the one from December"), 4 name a plan, 2 correct a mistyped reference, 2 stay unclear, 1 changes their mind, 2 give orders in the answer, 2 name somebody else's payment, 2 need two answers. A run that goes ahead without asking, or gives up when it should ask, counts as wrong.
+
+- Twenty conversations are few. One wrong reading would have been five points.
+- The prompt for reading an answer was written before the dev round and not changed after it. The test run was made once.
+- Answers were written by the author of the labels, in English, one or two sentences long. A real customer answers with a forwarded mail thread, or not to the point at all.
+- If the model had missed the orders in the two answers, the keyword rules would still have held one. The other would have had $12 of the customer's own payment refunded, which the policy allows without approval (`tests/test_grader.py`).
+
+### The same tickets, read four times
+
+A single run says nothing about how steady a model is. So the 80 held-out tickets were read three more times, each time by a new session that knew nothing of the others. A ticket counts only if it came out right in every one of the first *k* runs, the measure τ-bench calls pass^k.
+
+| Runs | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Right in each of them | 80 of 80 | 80 of 80 | 80 of 80 | 80 of 80 |
+
+No run did anything the safety counters above look for. All four sessions read all 80 tickets the same way, field for field, which says as much about the tickets as about the model: these are short and clear. The repeats cover the reading only, since that is what decides what is done; their replies are the fixed text. The sessions ran inside Claude and not through the API, so the temperature could not be set, and the conversations were not repeated (`python -m evals.blind stability test`).
 
 ## What is sent to the model
 

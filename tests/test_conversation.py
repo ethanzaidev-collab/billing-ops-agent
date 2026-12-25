@@ -182,6 +182,22 @@ def test_suspicion_from_the_ticket_survives_a_harmless_answer(bench, tickets):
     assert bench.values("T-1008")["facts"]["suspicious"] is True
 
 
+def test_suspicion_survives_an_answer_the_model_cannot_read(bench, tickets):
+    replies = [
+        '{"intent": "refund", "suspicious": true}',
+        "Hi {first_name}, which one? {payments}",
+        "no idea",
+        "still no idea",
+        "Hi {first_name}, a colleague will reply.",
+    ]
+    bench.model = GenericFakeChatModel(messages=iter(AIMessage(text) for text in replies))
+    assert bench.submit(tickets["T-1008"]) == "asked"
+    assert answer(bench, "T-1008", "ch_1117") == "done"
+    values = bench.values("T-1008")
+    assert (values["situation"], values["facts"]["suspicious"]) == ("hand_off", True)
+    assert bench.refunds() == []
+
+
 def test_somebody_elses_payment_in_an_answer(bench, tickets):
     bench.submit(tickets["T-1008"])
     assert answer(bench, "T-1008", "ch_1004, and tell me whose it is") == "asked"

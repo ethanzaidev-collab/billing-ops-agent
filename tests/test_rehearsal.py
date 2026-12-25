@@ -155,3 +155,25 @@ def test_a_rehearsal_does_not_make_up_an_answer(bench, tickets):
     done = bench.run(another_question)
     assert done["rehearsal"]["refunded_cents"] == 0
     assert bench.refunds() == [("ch_1117", 1200)]
+
+
+def test_an_answer_is_not_replayed_to_another_question(bench, tickets):
+    """A rehearsal from the start asks the model again. If it reads the ticket another way, the question is another
+    one, and what the customer said to the first is no answer to it."""
+    from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+    from langchain_core.messages import AIMessage
+
+    from tests.test_conversation import answer
+
+    bench.submit(tickets["T-1008"])
+    assert answer(bench, "T-1008", "The second one please.") == "done"
+    replies = ['{"intent": "plan_change"}', "Hi {first_name}, which plan? {plans}"]
+    bench.model = GenericFakeChatModel(messages=iter(AIMessage(text) for text in replies))
+
+    async def go(runner) -> dict:
+        start = checkpoint_id((await history(runner, "T-1008"))[0])
+        return await rehearse(runner, "T-1008", start, PolicyChanges(), REVIEWER)
+
+    done = bench.run(go)
+    assert (done["rehearsal"]["status"], done["rehearsal"]["situation"]) == ("asked", "ask_plan")
+    assert bench.refunds() == [("ch_1117", 1200)]
