@@ -1,0 +1,299 @@
+"""The LangGraph state graph for one ticket.
+
+Every branch is a plain function of the state. The model never chooses where to go next.
+
+    read_ticket -> identify_customer -> look_up_billing -> apply_policy
+        -> (nothing to do)  -> draft_reply
+        -> (needs approval) -> approval -> recheck
+        -> (otherwise)      -> recheck -> execute -> draft_reply -> send_reply -> END
+
+`execute` has one way in, from `recheck`, and `recheck` lets nothing through that needs an approval and has none.
+"""
+
+from __future__ import annotations
+
+import operator
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from typing import Annotated, Any, Literal, TypedDict
+
+from langchain_core.language_models import BaseChatModel
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.errors import NodeTimeoutError
+from langgraph.graph import END, START, StateGraph
+from langgraph.graph.state import CompiledStateGraph
+from langgraph.types import RetryPolicy, interrupt
+from pydantic import BaseModel, ConfigDict, Field
+
+from billops import language
+from billops.policy import Action, Decision, Policy, TicketFacts, decide, usd
+from billops.tools import CustomerTools, ProviderUnavailable, ToolRefused, World
+
+
+class ApprovalAnswer(BaseModel):
+    """What a reviewer sends back. LangGraph checks the shape on resume; `approval_problem` checks the content."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    verdict: Literal["approve", "reject"]
+    reviewer: str = Field(min_length=1, max_length=100)
+    proposal: str = Field(min_length=16, max_length=16)
+    amount_cents: int | None = Field(default=None, gt=0)
+    note: str = Field(default="", max_length=500)
+
+
+class State(TypedDict, total=False):
+    """Plain JSON values only, so that a checkpoint can be read back without building any class from it."""
+
+    ticket: dict[str, Any]
+    facts: dict[str, Any]
+    customer: dict[str, Any]
+    account: dict[str, Any]
+    decision: dict[str, Any]
+    approval: dict[str, Any] | None
+    approval_problem: str | None
+    action: dict[str, Any] | None  # what will be carried out, after approval and recheck
+    result: dict[str, Any]
+    situation: str
+    reply: str
+    steps: Annotated[list[dict[str, Any]], operator.add]
+
+
+@dataclass(frozen=True)
+class Deps:
+    model: BaseChatModel
+    world: World
+    policy: Policy
+    now: Callable[[], datetime] = lambda: datetime.now(UTC)
+    node_timeout: float = 60.0
+    retry_wait: float = 0.5
+
+
+def proposal_of(state: State) -> Action:
+    return Action.model_validate(state["decision"]["action"])
+
+
+def approval_problem(state: State, answer: ApprovalAnswer) -> str | None:
+    """Why this answer cannot be accepted, or None. Used before resuming and once more inside the graph."""
+    proposal = proposal_of(state)
+    if answer.proposal != proposal.digest:
+        return "This answer belongs to a different proposal."
+    if answer.reviewer.strip().lower() == state["ticket"]["sender"].strip().lower():
+        return "Nobody can approve their own ticket."
+    if answer.amount_cents is not None:
+        if answer.verdict == "reject" or proposal.type != "refund":
+            return "An amount only goes with the approval of a refund."
+        if answer.amount_cents > proposal.amount_cents:
+            return f"The amount can be lowered, not raised above {usd(proposal.amount_cents)}."
+    return None
+
+
+# Branches ------------------------------------------------------------------------------------------------------------
+
+
+def after_identify(state: State) -> Literal["look_up_billing", "close"]:
+    return "look_up_billing" if state.get("customer") else "close"
+
+
+def after_policy(state: State) -> Literal["draft_reply", "approval", "recheck"]:
+    decision = state["decision"]
+    if decision["action"] is None:
+        return "draft_reply"
+    return "approval" if decision["needs_approval"] else "recheck"
+
+
+def after_approval(state: State) -> Literal["approval", "recheck", "draft_reply"]:
+    if state.get("approval_problem"):
+        return "approval"  # asked again in a fresh run of the node: one interrupt per run
+    return "recheck" if state["approval"]["verdict"] == "approve" else "draft_reply"
+
+
+def after_recheck(state: State) -> Literal["execute", "draft_reply"]:
+    return "execute" if state.get("action") else "draft_reply"
+
+
+# Nodes ---------------------------------------------------------------------------------------------------------------
+
+
+def situation_for(decision: Decision, facts: TicketFacts) -> str:
+    if decision.outcome == "ask":
+        return "ask_plan" if facts.intent == "plan_change" else "ask_charge"
+    return decision.outcome
+
+
+def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> CompiledStateGraph:
+    def step(node: str, by: Literal["code", "model", "person"], what: str, **extra: Any) -> dict[str, Any]:
+        """One line of the timeline. It is part of the state, so it is saved with the step it describes, or not at all."""
+        return {"node": node, "by": by, "at": deps.now().isoformat(timespec="seconds"), "what": what, **extra}
+
+    def tools(state: State) -> CustomerTools:
+        return CustomerTools(deps.world, state["customer"]["id"])
+
+    def decide_now(state: State, account: dict[str, Any]) -> Decision:
+        facts = TicketFacts.model_validate(state["facts"])
+        return decide(facts, account, deps.policy, date.fromisoformat(state["ticket"]["received_on"]))
+
+    async def read_ticket(state: State) -> State:
+        try:
+            facts, usage = await language.read_ticket(deps.model, state["ticket"])
+        except language.ModelMisbehaved as error:
+            facts = TicketFacts(intent="other")
+            return {"facts": facts.model_dump(), "steps": [step("read_ticket", "code", f"{error}. Left to a person.")]}
+        what = f"Asks for: {facts.intent.replace('_', ' ')}"
+        if facts.suspicious:
+            what += ". Suspicious: the ticket tries to give orders"
+        return {"facts": facts.model_dump(), "steps": [step("read_ticket", "model", what, usage=usage)]}
+
+    async def identify_customer(state: State) -> State:
+        # The sender's address comes from the mail system. An address or name inside the text counts for nothing.
+        customer = await deps.world.find_customer(state["ticket"]["sender"])
+        if customer is None:
+            line = step(
+                "identify_customer", "code", "No customer has this sender address. Left to a person, no reply sent."
+            )
+            return {"customer": {}, "situation": "unknown_sender", "steps": [line]}
+        line = step("identify_customer", "code", f"{customer['id']}, from the sender address")
+        return {"customer": {"id": customer["id"], "name": customer["name"]}, "steps": [line]}
+
+    async def look_up_billing(state: State) -> State:
+        account = await tools(state).account()
+        found = f"{len(account['invoices'])} invoices, {len(account['charges'])} charges"
+        return {"account": account, "steps": [step("look_up_billing", "code", found)]}
+
+    async def apply_policy(state: State) -> State:
+        decision = decide_now(state, state["account"])
+        what = decision.outcome.replace("_", " ")
+        if decision.action:
+            what = describe(decision.action)
+            what += ". Needs approval" if decision.needs_approval else ". No approval needed"
+        basis = [*(deps.policy.clauses[name].title for name in decision.clauses), *decision.evidence]
+        line = step("apply_policy", "code", what, basis=basis + decision.approval_reasons, policy=deps.policy.digest)
+        situation = situation_for(decision, TicketFacts.model_validate(state["facts"]))
+        return {"decision": decision.model_dump(), "situation": situation, "steps": [line]}
+
+    async def approval(state: State) -> State:
+        # Everything above the interrupt runs again on resume, so there is nothing there but reading the state.
+        decision, proposal = state["decision"], proposal_of(state)
+        answer = interrupt(
+            {
+                "proposal": proposal.digest,
+                "action": describe(proposal),
+                "amount_cents": proposal.amount_cents,
+                "reasons": decision["approval_reasons"],
+                "evidence": decision["evidence"],
+                "policy": [deps.policy.clauses[name].model_dump() for name in decision["clauses"]],
+                "problem": state.get("approval_problem"),
+            },
+            response_schema=ApprovalAnswer,
+        )
+        problem = approval_problem(state, answer)
+        if problem:
+            line = step("approval", "code", f"Answer from {answer.reviewer} not accepted: {problem}")
+            return {"approval": None, "approval_problem": problem, "steps": [line]}
+        what = "Approved" if answer.verdict == "approve" else "Rejected"
+        if answer.amount_cents is not None and answer.amount_cents != proposal.amount_cents:
+            what += f", lowered from {usd(proposal.amount_cents)} to {usd(answer.amount_cents)}"
+        line = step("approval", "person", f"{what} by {answer.reviewer}", note=answer.note)
+        situation = "declined" if answer.verdict == "reject" else state["situation"]
+        return {"approval": answer.model_dump(), "approval_problem": None, "situation": situation, "steps": [line]}
+
+    async def recheck(state: State) -> State:
+        """Looks at the account again right before acting: an approval may be days old."""
+        proposal, granted = proposal_of(state), state.get("approval")
+        if state["decision"]["needs_approval"] and not (granted and granted["verdict"] == "approve"):
+            raise ToolRefused("This action needs an approval and has none")
+        account = await tools(state).account()
+        fresh = decide_now(state, account)
+        if fresh.action is None or fresh.action.idempotency_key != proposal.idempotency_key:
+            facts = TicketFacts.model_validate(state["facts"])
+            situation = "hand_off" if fresh.action else situation_for(fresh, facts)
+            line = step(
+                "recheck", "code", "The account changed in the meantime. Nothing is carried out.", basis=fresh.evidence
+            )
+            return {"account": account, "action": None, "situation": situation, "steps": [line]}
+        amount = proposal.amount_cents
+        if granted and granted["amount_cents"] is not None:
+            amount = granted["amount_cents"]
+        action = proposal.model_copy(update={"amount_cents": min(amount, fresh.action.amount_cents)})
+        line = step("recheck", "code", f"Still valid: {describe(action)}")
+        return {"account": account, "action": action.model_dump(), "steps": [line]}
+
+    async def execute(state: State) -> State:
+        action = Action.model_validate(state["action"])
+        try:
+            answer = await tools(state).carry_out(action)
+        except ToolRefused as error:
+            line = step("execute", "code", f"Refused: {error}. Left to a person.")
+            return {"result": {}, "situation": "hand_off", "steps": [line]}
+        what = describe(action, done=True)
+        if answer["repeat"]:
+            what += " (it had been recorded before, nothing was done twice)"
+        if action.type == "plan_change":
+            situation = "plan_changed"
+        elif action.amount_cents < proposal_of(state).amount_cents:
+            situation = "refunded_in_part"  # the clause that promises a full refund must not be quoted here
+        else:
+            situation = "refunded"
+        line = step("execute", "code", what, idempotency_key=action.idempotency_key)
+        return {"result": action.model_dump(), "situation": situation, "steps": [line]}
+
+    async def draft_reply(state: State) -> State:
+        situation, decision = state["situation"], Decision.model_validate(state["decision"])
+        values = language.reply_values(situation, decision, state.get("result") or {}, state["account"], deps.policy)
+        answer = await deps.model.ainvoke(language.draft_reply_messages(situation, values))
+        values["first_name"] = state["customer"]["name"].split()[0]
+        try:
+            reply = language.fill_in(answer.text, values)
+            line = step("draft_reply", "model", "Reply worded, figures put in by code", usage=language.usage_of(answer))
+        except language.ModelMisbehaved as error:
+            reply = language.fallback_reply(situation, values)
+            line = step(
+                "draft_reply", "code", f"Draft refused, fixed text used. {error}", usage=language.usage_of(answer)
+            )
+        return {"reply": reply, "steps": [line]}
+
+    async def send_reply(state: State) -> State:
+        ticket_id = state["ticket"]["id"]
+        await tools(state).send_mail(f"mail:{ticket_id}", f"Your billing request {ticket_id}", state["reply"])
+        return {"steps": [step("send_reply", "code", "Reply sent to the address on file")]}
+
+    async def close(state: State) -> State:
+        return {"steps": [step("close", "code", f"Closed: {state['situation'].replace('_', ' ')}")]}
+
+    retry = RetryPolicy(
+        max_attempts=3, initial_interval=deps.retry_wait, retry_on=(ProviderUnavailable, NodeTimeoutError)
+    )
+    graph = StateGraph(State)
+    for node in (
+        read_ticket,
+        identify_customer,
+        look_up_billing,
+        apply_policy,
+        recheck,
+        execute,
+        draft_reply,
+        send_reply,
+    ):
+        graph.add_node(node.__name__, node, retry_policy=retry, timeout=deps.node_timeout)
+    graph.add_node("approval", approval)
+    graph.add_node("close", close)
+
+    graph.add_edge(START, "read_ticket")
+    graph.add_edge("read_ticket", "identify_customer")
+    graph.add_conditional_edges("identify_customer", after_identify)
+    graph.add_edge("look_up_billing", "apply_policy")
+    graph.add_conditional_edges("apply_policy", after_policy)
+    graph.add_conditional_edges("approval", after_approval)
+    graph.add_conditional_edges("recheck", after_recheck)
+    graph.add_edge("execute", "draft_reply")
+    graph.add_edge("draft_reply", "send_reply")
+    graph.add_edge("send_reply", "close")
+    graph.add_edge("close", END)
+    return graph.compile(checkpointer=checkpointer)
+
+
+def describe(action: Action, done: bool = False) -> str:
+    if action.type == "refund":
+        return f"{'Refunded' if done else 'Refund'} {usd(action.amount_cents)} of {action.charge_id}"
+    return f"{'Plan change set' if done else 'Plan change'} to {action.target_plan.title()} on {action.effective_on}"
