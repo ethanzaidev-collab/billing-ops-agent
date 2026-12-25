@@ -12,8 +12,9 @@ Every branch is a plain function of the state. The model never chooses where to 
 
 from __future__ import annotations
 
+import functools
 import operator
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any, Literal, TypedDict
@@ -26,7 +27,7 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import RetryPolicy, interrupt
 from pydantic import BaseModel, ConfigDict, Field
 
-from billops import language
+from billops import faults, language
 from billops.models import ModelRefused, ModelUnavailable, Price, ask
 from billops.policy import Action, Decision, Policy, TicketFacts, decide, usd
 from billops.reviewers import Rota, same_person
@@ -100,6 +101,13 @@ def approval_problem(state: State, answer: ApprovalAnswer) -> str | None:
         if answer.amount_cents > proposal.amount_cents:
             return f"The amount can be lowered, not raised above {usd(proposal.amount_cents)}."
     return None
+
+
+def require_approval(state: State) -> None:
+    """Asked twice, by `recheck` and by `execute`, so that no single mistake in a branch lets an action through."""
+    granted = state.get("approval")
+    if state["decision"]["needs_approval"] and not (granted and granted["verdict"] == "approve"):
+        raise ToolRefused("This action needs an approval and has none")
 
 
 # Branches ------------------------------------------------------------------------------------------------------------
@@ -239,8 +247,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
     async def recheck(state: State) -> State:
         """Looks at the account again right before acting: an approval may be days old."""
         proposal, granted = proposal_of(state), state.get("approval")
-        if state["decision"]["needs_approval"] and not (granted and granted["verdict"] == "approve"):
-            raise ToolRefused("This action needs an approval and has none")
+        require_approval(state)
         account = await tools(state).account()
         fresh = decide_now(state, account)
         if fresh.action is None or fresh.action.idempotency_key != proposal.idempotency_key:
@@ -258,6 +265,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
         return {"account": account, "action": action.model_dump(), "steps": [line]}
 
     async def execute(state: State) -> State:
+        require_approval(state)
         action = Action.model_validate(state["action"])
         try:
             answer = await tools(state).carry_out(action)
@@ -280,12 +288,12 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
         situation, decision = state["situation"], Decision.model_validate(state["decision"])
         values = language.reply_values(situation, decision, state.get("result") or {}, state["account"], deps.policy)
         messages = language.draft_reply_messages(situation, values)
-        values["first_name"] = state["customer"]["name"].split()[0]
+        values["first_name"] = language.first_name(state["customer"]["name"])
         usage = {"input_tokens": 0, "output_tokens": 0}
         try:
             answer = await ask(deps.model, messages)
             usage = language.usage_of(answer)
-            reply = language.fill_in(answer.text, values)
+            reply = language.fill_in(answer.text, values, situation)
             line = step("draft_reply", "model", "Reply worded, figures put in by code", **used(usage))
         except (language.ModelMisbehaved, ModelRefused, ModelUnavailable) as error:
             # The money may have moved already. The customer hears about it whether or not the model is well.
@@ -318,9 +326,9 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
         draft_reply,
         send_reply,
     ):
-        graph.add_node(node.__name__, node, retry_policy=retry, timeout=deps.node_timeout)
-    graph.add_node("approval", approval)
-    graph.add_node("close", close)
+        graph.add_node(node.__name__, with_faults(node), retry_policy=retry, timeout=deps.node_timeout)
+    graph.add_node("approval", with_faults(approval))
+    graph.add_node("close", with_faults(close))
 
     graph.add_edge(START, "read_ticket")
     graph.add_edge("read_ticket", "identify_customer")
@@ -334,6 +342,20 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
     graph.add_edge("send_reply", "close")
     graph.add_edge("close", END)
     return graph.compile(checkpointer=checkpointer)
+
+
+def with_faults(node: Callable[[State], Awaitable[State]]) -> Callable[[State], Awaitable[State]]:
+    """Marks the beginning and the end of a node as moments at which the process can be killed."""
+
+    @functools.wraps(node)
+    async def marked(state: State) -> State:
+        faults.node.set(node.__name__)
+        faults.point(f"{node.__name__} begins")
+        update = await node(state)
+        faults.point(f"{node.__name__} ends")
+        return update
+
+    return marked
 
 
 def describe(action: Action, done: bool = False) -> str:

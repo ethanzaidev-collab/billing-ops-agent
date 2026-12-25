@@ -128,7 +128,30 @@ def test_rows_of_another_customer_are_refused(bench):
 )
 def test_reply_with_figures_of_its_own_is_refused(draft):
     with pytest.raises(language.ModelMisbehaved):
-        language.fill_in(draft, {"first_name": "Ada", "amount": "$49.00"})
+        language.fill_in(draft, {"first_name": "Ada", "amount": "$49.00"}, "refunded")
+
+
+@pytest.mark.parametrize(
+    ("situation", "draft", "claims"),
+    [
+        ("outside_window", "We have refunded your payment.", ["money went back"]),
+        ("outside_window", "Your refund has been processed.", ["money went back"]),
+        ("outside_window", "We cannot refund this payment. Our policy: {policy}", []),
+        ("declined", "You will get your money back.", ["money will go back"]),
+        ("declined", "A colleague looked at your request and did not approve it.", []),
+        ("ask_charge", "Once we know which one, we will refund it.", []),
+        ("hand_off", "A colleague will get back to you within a few hours.", ["a time"]),
+        ("hand_off", "A colleague will reply to you.", []),
+        ("refunded", "We have refunded {amount}.", []),
+        ("refunded", "We have refunded {amount}. It arrives in a few days.", ["a time"]),
+        ("same_plan", "Your plan has been changed.", ["the plan changes"]),
+        ("plan_changed", "Your plan will change to {plan} on {effective_date}.", []),
+        ("already_refunded", "This payment was refunded already.", []),
+        ("not_found", "We've credited your account.", ["money went back"]),
+    ],
+)
+def test_claims_that_are_not_so(situation, draft, claims):
+    assert language.false_claims(draft, situation) == claims
 
 
 def test_refused_draft_falls_back_to_fixed_words(bench, tickets):
@@ -154,7 +177,7 @@ def test_every_situation_has_fixed_words_that_pass_the_check(situation):
     values = {name: "x" for name in names}
     messages = language.draft_reply_messages(situation, {n: "x" for n in names if n != "first_name"})
     draft = asyncio.run(OfflineModel().ainvoke(messages)).text
-    assert language.fill_in(draft, values) == language.fallback_reply(situation, values)
+    assert language.fill_in(draft, values, situation) == language.fallback_reply(situation, values)
 
 
 def test_reply_prompt_carries_nothing_the_customer_wrote(tickets):

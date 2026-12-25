@@ -13,7 +13,7 @@ import json
 from collections.abc import AsyncIterator, Coroutine
 from contextlib import asynccontextmanager
 from dataclasses import replace
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Any, Literal
 
 import httpx
@@ -21,6 +21,7 @@ from langgraph.errors import NodeTimeoutError
 from langgraph.types import Command, StateSnapshot
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from billops import faults
 from billops.clock import Clock
 from billops.graph import SYSTEM, ApprovalAnswer, Deps, approval_problem, build_graph
 from billops.models import ModelRefused, ModelUnavailable, Price, make_model
@@ -44,6 +45,12 @@ class Ticket(BaseModel):
     subject: str = Field(max_length=300)
     body: str = Field(max_length=10_000)
     filed_by: str | None = Field(default=None, max_length=200)  # a colleague who entered it for the customer
+
+    @field_validator("received_on")
+    @classmethod
+    def real_day(cls, day: str) -> str:
+        date.fromisoformat(day)
+        return day
 
     @field_validator("sender", "subject", "body", "filed_by")
     @classmethod
@@ -98,6 +105,7 @@ class Runner:
         new = await self.store.add_ticket(ticket.id, content, ticket.sender.strip().lower())
         if not new and (await self.known(ticket.id))["content"] != content:
             raise NotAccepted(f"Ticket {ticket.id} exists with a different content")
+        faults.point("ticket accepted")
         return new
 
     async def submit(self, ticket: Ticket) -> Status:
@@ -117,6 +125,7 @@ class Runner:
         claim = await self._claim(ticket_id)
         if claim is None:
             return False
+        faults.point("ticket claimed")
         try:
             snapshot = await self._while_leased(claim, self._advance(claim.ticket_id))
         except LeaseLost:
@@ -130,8 +139,12 @@ class Runner:
         except Exception as error:  # a bug must cost one ticket, not the worker
             await self.store.give_up(claim, _describe(error), None)
         else:
-            due_at = snapshot.interrupts[0].value["due_at"] if snapshot.interrupts else None
+            question = snapshot.interrupts[0] if snapshot.interrupts else None
+            due_at = question.value["due_at"] if question else None
+            faults.point("ticket worked on")
+            await self.store.settle_answers(claim.ticket_id, question.id if question else "")
             await self.store.release(claim, summary_of(snapshot), due_at)
+            faults.point("ticket put down")
         return True
 
     async def _while_leased(self, claim: Claim, work: Coroutine[Any, Any, StateSnapshot]) -> StateSnapshot:
@@ -186,7 +199,7 @@ class Runner:
         while True:
             if await self.work_on_one():
                 turns += 1
-            elif await self.store.busy():
+            elif await self.store.busy(self.clock.now().timestamp()):
                 await asyncio.sleep(0.05)
             else:
                 return turns
@@ -234,7 +247,9 @@ class Runner:
         if problem:
             await self.store.log(ticket_id, reviewer, f"Tried to {verdict}, not accepted: {problem}")
             raise NotAccepted(problem)
+        faults.point("answer stored")
         await self.store.signal(ticket_id)
+        faults.point("answer announced")
 
     async def retry(self, ticket_id: str, who: str) -> None:
         await self.known(ticket_id)
@@ -279,7 +294,9 @@ def status_of(snapshot: StateSnapshot) -> Status:
         return "new"
     if snapshot.interrupts:
         return "waiting"
-    return "stopped" if snapshot.next else "done"
+    # Not `snapshot.next`: that is empty already when the last node has run and its result is saved but not yet part of
+    # a checkpoint. A process that dies right there leaves a ticket that looks finished and is not.
+    return "stopped" if snapshot.tasks else "done"
 
 
 def cost_of(steps: list[dict[str, Any]]) -> dict[str, Any]:

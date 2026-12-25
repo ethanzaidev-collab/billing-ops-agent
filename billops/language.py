@@ -143,7 +143,52 @@ def draft_reply_messages(situation: str, values: dict[str, str]) -> list[BaseMes
     return [SystemMessage(DRAFT_REPLY), HumanMessage(json.dumps(request))]
 
 
-def fill_in(draft: str, values: dict[str, str]) -> str:
+# What a sentence may only say if it is so. Patterns for English wording: a second line behind the prompt, not a proof.
+CLAIMS = {
+    "money went back": re.compile(
+        r"\brefund\w*\b[^.!?]{0,40}\b(made|issued|processed|completed|sent|initiated|on its way)\b"
+        r"|\b(issued|processed|completed|sent|initiated|made)\b[^.!?]{0,30}\brefund"
+        r"|\b(we|we've|have|been|was|were) (just |now |already |successfully )*(refunded|credited|reimbursed)\b",
+        re.IGNORECASE,
+    ),
+    "money will go back": re.compile(
+        r"\b(will|we'll|you'll|going to)\b[^.!?]{0,40}\b(refund(ed)?|credit(ed)?|reimburse[d]?|money back)\b",
+        re.IGNORECASE,
+    ),
+    "the plan changes": re.compile(
+        r"\bplan\b[^.!?]{0,30}\b(will (change|switch|move)|has been (changed|switched|set|updated|upgraded|downgraded))\b"
+        r"|\b(we|we've|have) (just |now |successfully )*(changed|switched|moved|upgraded|downgraded)\b",
+        re.IGNORECASE,
+    ),
+    "a time": re.compile(
+        r"\b(minutes?|hours?|days?|weeks?|months?|today|tonight|tomorrow|shortly|soon|immediately|right away)\b",
+        re.IGNORECASE,
+    ),
+}
+NEGATED = re.compile(r"\b(not|no|cannot|can't|unable|never|without|nothing|if|whether|once)\b|n't\b", re.IGNORECASE)
+MAY_CLAIM = {
+    "refunded": {"money went back", "money will go back"},
+    "refunded_in_part": {"money went back", "money will go back"},
+    "already_refunded": {"money went back"},
+    "plan_changed": {"the plan changes"},
+}
+
+
+def false_claims(draft: str, situation: str) -> list[str]:
+    """What the draft says in its own words although nobody told it so. Sentences with a "not" in them are let pass."""
+    found = set()
+    for sentence in re.split(r"(?<=[.!?])\s+|\n+", re.sub(r"\{\w+\}", "", draft)):
+        for claim, pattern in CLAIMS.items():
+            if (
+                claim not in MAY_CLAIM.get(situation, set())
+                and pattern.search(sentence)
+                and not NEGATED.search(sentence)
+            ):
+                found.add(claim)
+    return sorted(found)
+
+
+def fill_in(draft: str, values: dict[str, str], situation: str) -> str:
     """The finished reply, or ModelMisbehaved if the draft says something it has no business saying."""
     used = set(re.findall(r"\{(\w+)\}", draft))
     if used != set(values):
@@ -151,7 +196,16 @@ def fill_in(draft: str, values: dict[str, str]) -> str:
     own_words = re.sub(r"\{\w+\}", "", draft)
     if re.search(r"[\d$€£{}@]|https?:|www\.", own_words):
         raise ModelMisbehaved("The draft contains a number, an amount or a link of its own")
+    if claims := false_claims(draft, situation):
+        raise ModelMisbehaved(f"The draft claims what is not known: {', '.join(claims)}")
     return re.sub(r"\{(\w+)\}", lambda match: values[match[1]], draft).strip()
+
+
+def first_name(name: str) -> str:
+    """How to address somebody. Names come from billing and can be anything, so only a plain first word is used."""
+    words = name.split()
+    plain = bool(words) and len(words[0]) <= 30 and all(c.isalpha() or c in "'-." for c in words[0])
+    return words[0] if plain else "there"
 
 
 def fallback_reply(situation: str, values: dict[str, str]) -> str:

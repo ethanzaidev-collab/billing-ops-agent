@@ -71,7 +71,7 @@ def play(home: Path = HOME, port: int = 8261) -> int:
         billops("show", "T-1002")
 
         title("3. The worker is killed after the provider took the refund and before anything was saved")
-        code = billops("run", "--only", "T-1003", crash_at="execute.after_call")
+        code = billops("run", "--only", "T-1003", crash_at="execute: POST /refunds answered")
         print(f"  the worker is dead (exit code {code}, expected {faults.EXIT_CODE})", flush=True)
         title("   Another worker waits until the dead one's lease has run out, then carries on")
         billops("work", "--until-idle")

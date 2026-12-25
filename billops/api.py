@@ -174,8 +174,8 @@ def overview(row: dict[str, Any]) -> dict[str, Any]:
     empty = {"status": "new", "situation": "", "suspicious": False, "waiting_for": None, "proposal": None}
     empty |= {"refunded_cents": 0, "model_calls": 0, "input_tokens": 0, "output_tokens": 0, "cost_microusd": 0}
     summary = {**empty, **json.loads(row["summary"])}
-    if row["queue"] == "failed":
-        summary["status"] = "failed"
+    if row["queue"] in ("failed", "erasing"):
+        summary["status"] = row["queue"]
     elif row["queue"] == "ready":
         summary["status"] = "working" if row["lease_until"] > time.time() else "queued"
     content = json.loads(row["content"])

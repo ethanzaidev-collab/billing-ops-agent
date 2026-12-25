@@ -1,4 +1,4 @@
-"""Real processes, really killed. The full grid of places comes with the fault injection matrix; these are the worst four."""
+"""Real processes, really killed, at the worst moments. `evals/faults.py` visits all the others."""
 
 import os
 import socket
@@ -26,10 +26,13 @@ def free_port() -> int:
 @pytest.mark.parametrize(
     ("place", "refund_requests", "mail_requests"),
     [
-        ("execute.before_call", 1, 1),
-        ("execute.after_call", 2, 1),
-        ("send_reply.before_call", 1, 1),
-        ("send_reply.after_call", 1, 2),
+        ("execute: POST /refunds about to be sent", 1, 1),
+        ("execute: POST /refunds answered", 2, 1),
+        ("send_reply: POST /mail about to be sent", 1, 1),
+        ("send_reply: POST /mail answered", 1, 2),
+        # Found by evals/faults.py: LangGraph then reports nothing as `next`, and the ticket was taken for finished.
+        ("writes of a node saved#5", 1, 1),
+        ("writes of a node saved#9", 1, 1),
     ],
 )
 def test_killed_worker_loses_nothing_and_repeats_nothing(bench, tmp_path, place, refund_requests, mail_requests):
@@ -154,3 +157,17 @@ def test_address_changed_between_the_reply_and_its_checkpoint(bench, tmp_path, t
     assert bench.status("T-1001") == "done"
     [mail] = bench.ledger()["mail"]
     assert mail["recipient"] == tickets["T-1001"].sender
+
+
+def test_an_answer_whose_sender_died_is_found(bench, tickets):
+    bench.submit(tickets["T-1002"])
+
+    async def store_and_die(runner):
+        question = (await runner.snapshot("T-1002")).interrupts[0]
+        answer = {"verdict": "approve", "reviewer": "dana@quillmere.example", "proposal": question.value["proposal"]}
+        assert await runner.store.put_answer("T-1002", question.id, answer)
+
+    bench.run(store_and_die)
+    bench.run(lambda runner: runner.drain())
+    assert bench.status("T-1002") == "done"
+    assert bench.run(lambda runner: runner.drain()) == 0  # and it is not looked at for ever

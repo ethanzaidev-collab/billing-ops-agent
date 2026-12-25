@@ -6,6 +6,7 @@ that what it is asked to touch belongs to that customer. The limit is here, not 
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import httpx
@@ -34,10 +35,14 @@ class World:
 
     async def call(self, method: str, path: str, *, key: str | None = None, **kwargs: Any) -> Any:
         headers = {"Idempotency-Key": key} if key else {}
+        # The path without its ids: "/customers/account"
+        moment = f"{faults.node.get()}: {method} " + re.sub(r"/[^/]*_\d+", "", path)
+        faults.point(f"{moment} about to be sent")
         try:
             response = await self._client.request(method, path, headers=headers, **kwargs)
         except httpx.TransportError as error:
             raise ProviderUnavailable(f"{method} {path}: {type(error).__name__}") from error
+        faults.point(f"{moment} answered")
         if response.status_code >= 500 or response.status_code == 429:
             raise ProviderUnavailable(f"{method} {path}: HTTP {response.status_code}")
         if response.status_code == 409 and key:
@@ -76,20 +81,16 @@ class CustomerTools:
                 raise ToolRefused("That subscription does not belong to this customer")
             path = f"/subscriptions/{action.subscription_id}/plan-change"
             body = {"target_plan": action.target_plan, "effective_on": action.effective_on}
-        faults.point("execute.before_call")
         answer = await self._world.call("POST", path, key=action.idempotency_key, json=body)
-        faults.point("execute.after_call")
         return answer
 
     async def send_mail(self, key: str, subject: str, body: str) -> dict[str, Any]:
         """Only ever to the address on file. There is no parameter for a recipient."""
         recipient = (await self.account())["customer"]["email"]
-        faults.point("send_reply.before_call")
         message = {"recipient": recipient, "subject": subject, "body": body}
         try:
             answer = await self._world.call("POST", "/mail", key=key, json=message)
         except KeyConflict:
             # The reply went out before a crash, and the address on file has changed since. One reply is enough.
             answer = {"repeat": True}
-        faults.point("send_reply.after_call")
         return answer

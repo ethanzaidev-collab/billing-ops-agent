@@ -21,6 +21,8 @@ import aiosqlite
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 
+from billops import faults
+
 SCHEMA = (
     """CREATE TABLE IF NOT EXISTS tickets (
         id TEXT PRIMARY KEY, content TEXT NOT NULL, sender TEXT NOT NULL, accepted_at DOUBLE PRECISION NOT NULL,
@@ -31,6 +33,7 @@ SCHEMA = (
         summary TEXT NOT NULL DEFAULT '{}')""",
     """CREATE TABLE IF NOT EXISTS answers (
         ticket_id TEXT NOT NULL, interrupt_id TEXT NOT NULL, content TEXT NOT NULL,
+        applied INTEGER NOT NULL DEFAULT 0,
         PRIMARY KEY (ticket_id, interrupt_id))""",
     """CREATE TABLE IF NOT EXISTS events (
         id TEXT PRIMARY KEY, at DOUBLE PRECISION NOT NULL, ticket_id TEXT NOT NULL, who TEXT NOT NULL,
@@ -40,6 +43,12 @@ SCHEMA = (
         content TEXT NOT NULL)""",
     "CREATE TABLE IF NOT EXISTS access_tokens (hash TEXT PRIMARY KEY, person TEXT NOT NULL, role TEXT NOT NULL)",
     "CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
+)
+# Tickets at rest that need a look all the same: a deadline has passed, or an answer lies there whose sender died before
+# announcing it.
+PENDING = (
+    "(queue = 'idle' AND (due_at <= ? OR EXISTS "
+    "(SELECT 1 FROM answers WHERE answers.ticket_id = tickets.id AND applied = 0)))"
 )
 SETUP_LOCK = 826_026  # any number, as long as nothing else on the server uses it
 
@@ -82,8 +91,11 @@ class Store:
     async def tickets(self) -> list[dict[str, Any]]:
         return await self.fetch("SELECT * FROM tickets ORDER BY accepted_at, id")
 
-    async def busy(self) -> bool:
-        return bool(await self.fetch("SELECT id FROM tickets WHERE queue = 'ready' LIMIT 1"))
+    async def busy(self, deadline_now: float) -> bool:
+        """True if there is something to do, now or as soon as a lease or a pause is over."""
+        return bool(
+            await self.fetch(f"SELECT id FROM tickets WHERE queue = 'ready' OR {PENDING} LIMIT 1", (deadline_now,))
+        )
 
     # Queue and leases ------------------------------------------------------------------------------------------------
 
@@ -91,7 +103,7 @@ class Store:
         """Takes one ticket that needs a look. At most one caller gets it until the lease ends."""
         now, token = time.time(), uuid.uuid4().hex
         free = "lease_until <= ?"
-        wanted = "((queue = 'ready' AND next_try_at <= ?) OR (queue = 'idle' AND due_at <= ?))"
+        wanted = f"((queue = 'ready' AND next_try_at <= ?) OR {PENDING})"
         only = "AND id = ?" if ticket_id else ""
         taken = await self.fetch(
             f"UPDATE tickets SET lease_token = ?, lease_until = ? WHERE {free} AND id = ("
@@ -166,7 +178,7 @@ class Store:
     async def put_answer(self, ticket_id: str, interrupt_id: str, answer: dict[str, Any]) -> bool:
         """The first answer to a question counts. False for every later one."""
         first = await self.fetch(
-            "INSERT INTO answers VALUES (?, ?, ?) ON CONFLICT (ticket_id, interrupt_id) DO NOTHING RETURNING ticket_id",
+            "INSERT INTO answers (ticket_id, interrupt_id, content) VALUES (?, ?, ?) ON CONFLICT (ticket_id, interrupt_id) DO NOTHING RETURNING ticket_id",
             (ticket_id, interrupt_id, json.dumps(answer)),
         )
         return bool(first)
@@ -176,6 +188,13 @@ class Store:
             "SELECT content FROM answers WHERE ticket_id = ? AND interrupt_id = ?", (ticket_id, interrupt_id)
         )
         return json.loads(found[0]["content"]) if found else None
+
+    async def settle_answers(self, ticket_id: str, open_question: str) -> None:
+        """Every answer but one to the question that is open now has done its work."""
+        await self.fetch(
+            "UPDATE answers SET applied = 1 WHERE ticket_id = ? AND interrupt_id <> ? AND applied = 0 RETURNING ticket_id",
+            (ticket_id, open_question),
+        )
 
     # Events, rehearsals, people, settings ----------------------------------------------------------------------------
 
@@ -240,12 +259,28 @@ def rehearsal_thread(rehearsal_id: str) -> str:
     return f"rehearsal:{rehearsal_id}"
 
 
+class _FaultPoints:
+    """Saving is a moment to be killed at as well, before and after."""
+
+    async def aput(self, *args: Any, **kwargs: Any) -> Any:
+        faults.point("checkpoint about to be saved")
+        saved = await super().aput(*args, **kwargs)  # type: ignore[misc]
+        faults.point("checkpoint saved")
+        return saved
+
+    async def aput_writes(self, *args: Any, **kwargs: Any) -> None:
+        faults.point("writes of a node about to be saved")
+        await super().aput_writes(*args, **kwargs)  # type: ignore[misc]
+        faults.point("writes of a node saved")
+
+
 class SqliteStore(Store):
     def __init__(self, connection: aiosqlite.Connection, checkpoints: aiosqlite.Connection):
         from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
         self._db = connection
-        self.checkpointer = AsyncSqliteSaver(checkpoints, serde=_serializer())
+        saver = type("Saver", (_FaultPoints, AsyncSqliteSaver), {})
+        self.checkpointer = saver(checkpoints, serde=_serializer())
 
     async def fetch(self, sql: str, args: Sequence[Any] = ()) -> list[dict[str, Any]]:
         return [dict(row) for row in await self._db.execute_fetchall(sql, args)]
@@ -260,7 +295,8 @@ class PostgresStore(Store):
         from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
         self._pool = pool
-        self.checkpointer = AsyncPostgresSaver(pool, serde=_serializer())
+        saver = type("Saver", (_FaultPoints, AsyncPostgresSaver), {})
+        self.checkpointer = saver(pool, serde=_serializer())
 
     async def fetch(self, sql: str, args: Sequence[Any] = ()) -> list[dict[str, Any]]:
         async with self._pool.connection() as connection:
