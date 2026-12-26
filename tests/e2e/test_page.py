@@ -173,6 +173,7 @@ def test_6_a_ticket_that_gives_orders_passes_to_the_next_reviewer(page):
     expect(page.locator(".open-entry")).to_contain_text("Waits for Omar")
     shot(page, "14_passed_on")
     page.get_by_role("button", name="Change to Omar").click()
+    expect(page.locator(".who")).to_contain_text("Omar")  # until then it is still Dana who clicks
     page.get_by_role("link", name="Approvals").first.click()
     page.get_by_role("button", name="Reject").click()
     expect(page.get_by_role("status").first).to_contain_text("rejected")

@@ -36,7 +36,8 @@ export function App() {
   if (problem) return <p className="alone problem">{problem}</p>;
   if (!session) return null;
   if (!session.person) return <SignIn session={session} done={load} />;
-  return <Desk session={session} person={session.person} signedOut={load} />;
+  // Keyed by person: whoever takes the seat must not see, for a moment, what waited for the one before.
+  return <Desk key={session.person} session={session} person={session.person} signedOut={load} />;
 }
 
 function Desk({ session, person, signedOut }: { session: Session; person: string; signedOut: () => void }) {
