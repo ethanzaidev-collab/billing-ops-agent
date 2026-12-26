@@ -1,6 +1,6 @@
 # Portfolio entry
 
-Text for a portfolio form: a title of up to 70 characters, a role of up to 100, a description of up to 600, and up to five skills. A shorter pair is here as well, for forms with 40 and 300. The figures come from the runs recorded in the README. Keep them and the test count in step with it.
+The fields below are kept within the limits of a typical portfolio form: a title of up to 70 characters, a role of up to 100, a description of up to 600, and up to five skills. For forms that take only 40 and 300 characters for title and description, a shorter pair is here as well. The figures come from the runs recorded in the README. Keep them and the test count in step with it.
 
 ## Title
 
@@ -32,7 +32,7 @@ AI agent for billing tickets: refunds, double charges, plan changes. Code comput
 
 AI Agent Development, LangGraph, Python, Customer Support, FastAPI
 
-Pick the closest names the form offers. LangGraph is on its list (seen on 26 December 2026).
+Pick the closest names the form offers.
 
 ## Content, in this order
 
@@ -45,7 +45,7 @@ Pick the closest names the form offers. LangGraph is on its list (seen on 26 Dec
 
 The further images follow the order of the video. All are 1920x1080 with the caption of that moment on top; check in the preview what the cover's crop leaves out.
 
-Some forms do not allow contact details in portfolio files or on linked sites. The screenshots and the video show the demo's made-up customers and reviewers (`ben.marsh@customer39.example`, `dana@quillmere.example` and the like), which are not real addresses but look like them.
+Some sites do not allow contact details in portfolio files or on linked pages. The screenshots and the video show the demo's made-up customers and reviewers (`ben.marsh@customer39.example`, `dana@quillmere.example` and the like), which are not real addresses but look like them.
 
 ## Longer description
 
