@@ -2,7 +2,7 @@
 
 An agent that handles billing tickets: double charges, refunds, plan changes. It looks up the account, applies a written policy, and carries out the change. When it cannot tell which payment or plan is meant, it asks the customer and goes on with the same ticket when the answer comes. Code works out every amount, anything above the limit waits for a person, and a worker that dies in the middle carries on from its last checkpoint without refunding twice. Built on LangGraph.
 
-> *This is a personal demo project on synthetic data.* The company (Quillmere), its customers and their payments are invented. Billing, payments and mail are stand-ins that run on this machine. No real payment account is connected.
+> *This is a personal demo project on synthetic data.* The company (Quillmere), its customers and their payments are invented. Billing, payments and mail are stand-ins that run on this machine. Billing and payments can also come from a Stripe sandbox, with a test key and no real money.
 
 ## Demo
 
@@ -78,6 +78,8 @@ What it leaves to the application, and what is added here:
 |---|---|
 | The model gets an amount wrong | It is never asked for one. The facts it may return have no field for an amount or a payee. `billops/policy.py` computes refunds from the account. |
 | A refund is made twice after a crash | The key sent with a refund belongs to the charge, not to the ticket or the attempt. A repeated request carries the same key, and the provider answers it without paying again. Two tickets about one charge share that key as well. |
+| The payment provider forgets the key | Stripe keeps one for 24 hours and may then take the same request for a new refund; an approval or an outage can last longer. The key is therefore written into the refund as well, and before one is made the refunds of the payment are searched for it. |
+| The customer's bank is already taking the money back | A payment under dispute is not refunded on top. A person gets the ticket. |
 | A large refund goes out without approval | There is one way to `execute`, through `recheck`, and each of the two refuses an action that needs an approval and has none. A test puts the run behind every node in turn, with forged states, and nothing is carried out. |
 | Somebody approves who may not | Who answers is known by their token; a request has no field for it. Only the reviewer the ticket is with can answer, and never the one who sent or filed it. Tokens are stored as hashes, and a reviewer taken off the list is out at once. |
 | An approval is altered, used twice or given by two people | It names a digest of the proposal it is for. The amount can be lowered, not raised. The first answer counts, and the database decides which one that is. |
@@ -294,6 +296,25 @@ python -m billops work                                                          
 
 `python -m billops token dana@quillmere.example` issues a reviewer's token to sign in with, and `--role intake` one for whatever sends the tickets in. Settings are in [.env.example](.env.example): a model key, and `BILLOPS_DB` for PostgreSQL. Any other LangChain chat model can be put in with `BILLOPS_MODEL_FACTORY`. The policy is `config/policy.yml`, the reviewers are in `config/reviewers.yml`.
 
+### With a Stripe sandbox instead of the stand-in
+
+```bash
+# STRIPE_TEST_KEY=sk_test_... in .env
+python -m evals.sandbox
+```
+
+A key comes from the sandbox of a Stripe account, or without an account from [`stripe sandbox create`](https://docs.stripe.com/cli/sandbox), good for seven days and 1,000 requests; one run takes about 230.
+
+This sets up five customers in your sandbox, each on a test clock, lets Stripe bill their months, and plays five tickets with real processes. One worker is killed after Stripe made the refund and before the agent saved it, another one in the middle of a plan change. The verdict comes from what Stripe says afterwards. At the end the clocks are deleted, and the customers with them (`--keep` leaves them for a look in the dashboard).
+
+With the key in `.env`, `serve`, `work` and the other commands use the sandbox as well. The demo and the playground always play with the stand-ins, and mail always goes to the local one. Only keys that begin with `sk_test_`, `rk_test_` or `rkcs_test_` are accepted, they are sent to `api.stripe.com` only, and an answer marked as live data stops the program.
+
+The adapter (`billops/stripe_sandbox.py`) sits behind the same five addresses as the stand-in, so the graph and the policy are the same. What Stripe promises about idempotency keys is less than the agent needs, and three things are added:
+
+- **A key is good for 24 hours.** After that the same request can be a second refund. So the key is also kept in the refund's metadata, and looked for before a refund is made.
+- **An error 500 is stored with its key** and repeated, also when the refund was made. The same search finds it. If it finds nothing, the ticket waits and no new key is made up.
+- **"409" can mean that the first request is still running.** It is asked again later, not taken for a refusal.
+
 ### On your own ChatGPT plan instead of an API key
 
 ```bash
@@ -326,6 +347,8 @@ Set `BILLOPS_TEST_PG_DSN` to a PostgreSQL server where databases can be created,
 
 ## Known limits
 
+- **The Stripe adapter has not met Stripe yet.** It is written from the documentation and tested against a stand-in (`tests/fake_stripe.py`) that refuses every parameter and cannot send any field that is not in Stripe's own description of its API, forgets keys after 24 hours and repeats stored errors, as documented. `evals/sandbox.py` runs from start to end against that stand-in. It has not been run against a real sandbox.
+- **What the Stripe adapter does not take on:** customers with more than one subscription or none, plans with several items, currencies other than US dollars, subscriptions with a discount, a trial or tax rates of their own when the plan changes. Such a ticket fails or goes to a person. Payments that belong to no invoice are not seen, so a customer who names one is told that it is not on their account. A refund that fails days later is not noticed: there are no webhooks.
 - **The API adapters have not met the real services.** Those for Claude and OpenAI models are written from the documentation and tested against a local server that answers in the documented format. In the blind evaluation the model answered in a session, not through an adapter. For the video, GPT-6.2 Sol was reached through the author's ChatGPT plan, with the sign-in described under Run it: 16 requests, and every ticket ended as it does offline. That shows the flow holds with a real model. It says nothing about how often that model is right, and it reported no token counts, so the costs on the page stayed empty.
 - **The sign-in with ChatGPT has met the real service once.** Its tests run against a stand-in for OpenAI's services (`tests/test_chatgpt_plan.py`). On 26 December 2026 the author signed in with it, and `python -m billops demo --live` played the eight demo tickets on his plan with GPT-6.2 Sol: 18 requests, every ticket ended as it does offline, and no reply had to be replaced by the fixed text. That is one account, one model and eight tickets. A plan reports tokens but no price, so the cost of a ticket stays "price not known".
 - **Offline mode is not an AI model.** A few keyword rules know the demo tickets and little else. It does not understand dates or a second request, so these need a model.
@@ -346,14 +369,14 @@ Set `BILLOPS_TEST_PG_DSN` to a PostgreSQL server where databases can be created,
 What is in a file, and what takes code:
 
 - **The policy.** Limits, windows and the clauses customers are quoted are in `config/policy.yml`. A rule of another kind, a partial refund for a downgrade for example, is a branch in `decide()` in `billops/policy.py`, a pure function with its tests in `tests/test_policy.py`.
-- **Your billing system, payment provider and mail.** `billops/tools.py` speaks to five addresses of the stand-in: customers, an account, refunds, plan changes, mail. Put your own clients behind the same five methods. Two things have to stay: every lookup is bound to the customer the ticket came from, and every write carries the idempotency key and goes to a provider that honours it. No real provider has been connected here.
+- **Your billing system, payment provider and mail.** `billops/tools.py` speaks to five addresses of the stand-in: customers, an account, refunds, plan changes, mail. Put your own clients behind the same five methods; `billops/stripe_sandbox.py` is an example of it. Two things have to stay: every lookup is bound to the customer the ticket came from, and every write carries the idempotency key and goes to a provider that honours it, for as long as a ticket can wait.
 - **Tickets in, replies out.** Your helpdesk or mail gateway posts tickets to `/api/tickets` and answers to `/api/tickets/{id}/answers`. It has to vouch for the sender's address, because the agent believes it.
 - **Reviewers.** `config/reviewers.yml` holds the list and the time after which an approval passes on. Sign-in is by token; single sign-on would go in front of the interface.
 - **The model.** A key in `.env`, or any LangChain chat model through `BILLOPS_MODEL_FACTORY`. The prompts are in `billops/language.py`.
 - **Other kinds of ticket,** such as a cancellation or a copy of an invoice: a value for the intent, a branch in the policy, an action and a tool for it. The graph stays as it is.
 - **Your own evaluation.** Write your tickets and what should come of them in the format of `evals/tickets.txt` before a model sees them, and run `evals/blind.py`. The scores above belong to these tickets and this policy, not to yours.
 
-Before real money: TLS and single sign-on, encryption of the checkpoints, a retention period, an alert on the list of failed tickets, and a run against your provider's sandbox. None of that is here.
+Before real money: TLS and single sign-on, encryption of the checkpoints, a retention period, an alert on the list of failed tickets, webhooks for refunds that fail later, and a run against your provider's sandbox. None of that is here but a script for the last one, for Stripe.
 
 ## Project layout
 
@@ -363,6 +386,7 @@ billops/
   policy.py       what is allowed and how much; a pure function of the facts, the account and the policy
   language.py     the prompts, and the checks on what comes back from the model
   tools.py        billing, payments and mail, bound to one customer, with idempotency keys
+  stripe_sandbox.py  billing and payments from a Stripe sandbox, behind the same addresses; test keys only
   runner.py       tickets, answers and approvals in; one step of work; who may do what
   store.py        queue, leases, answers, tokens, audit; SQLite and PostgreSQL
   reviewers.py    the rota, and passing on after a timeout
@@ -381,8 +405,9 @@ evals/
   simulate.py     draws customers from a seed, lets one model play them against another, grades the end
   simulated/      their mails and every answer
   faults.py       kills the agent at every moment and compares the end
+  sandbox.py      five tickets against a Stripe sandbox, and what Stripe says afterwards
   results/        what the README and the page quote
-tests/            566 tests; e2e/ plays the storyboard in Chrome
+tests/            652 tests; e2e/ plays the storyboard in Chrome
 web/              the page (React, TypeScript, Vite); dist/ is the built copy the interface serves
 tools/demo/       the scripts the video was recorded with
 docs/             the video, stills, and how it was recorded
@@ -390,4 +415,4 @@ docs/             the video, stills, and how it was recorded
 
 ## License
 
-MIT, see [LICENSE](LICENSE). LangGraph and its checkpoint packages are MIT as well. The font Instrument Sans is under the SIL Open Font License.
+MIT, see [LICENSE](LICENSE). LangGraph and its checkpoint packages are MIT as well. `tests/stripe_api.json` is an extract of [Stripe's OpenAPI description](https://github.com/stripe/openapi), also MIT. The font Instrument Sans is under the SIL Open Font License.

@@ -130,7 +130,7 @@ export function Figures() {
         </div>
       </section>
       {quality?.blind && (
-        <section className="wide">
+        <section className="wide tall">
           <h2>How often it is right</h2>
           <p className="lead">
             <strong>

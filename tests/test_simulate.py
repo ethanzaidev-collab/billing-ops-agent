@@ -56,7 +56,15 @@ def test_the_customers_see_their_card_and_not_what_counts_as_right(drawn):
     for card in drawn["second"].cards:
         system, text = asked[card.id]
         assert card.wants in text
-        for word in ("hand_off", "outside_window", "not_found", "needs_approval", "policy", "simulated", card.kind + ":"):
+        for word in (
+            "hand_off",
+            "outside_window",
+            "not_found",
+            "needs_approval",
+            "policy",
+            "simulated",
+            card.kind + ":",
+        ):
             assert word not in system + text
 
 

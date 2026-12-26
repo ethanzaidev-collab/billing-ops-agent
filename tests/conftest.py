@@ -26,6 +26,7 @@ from mocks import seed
 from mocks.app import create_app
 
 POSTGRES = os.environ.get("BILLOPS_TEST_PG_DSN", "")
+os.environ["STRIPE_TEST_KEY"] = ""  # whatever is in .env, no test talks to Stripe
 REVIEWER, SECOND, THIRD = Rota.load().reviewers
 
 

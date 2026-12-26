@@ -152,6 +152,7 @@ def run(home: Path, port: int, world_port: int) -> None:
         Path(f"{agent_db}{suffix}").unlink(missing_ok=True)
     world_url = f"http://127.0.0.1:{world_port}"
     os.environ.update(BILLOPS_DB=str(agent_db), WORLD_URL=world_url, BILLOPS_DEMO_CLOCK="1", BILLOPS_LEASE_SECONDS="4")
+    os.environ["STRIPE_TEST_KEY"] = ""  # the playground plays with the stand-ins only
 
     async def serve(playground: Playground) -> None:
         async with open_runner() as runner:

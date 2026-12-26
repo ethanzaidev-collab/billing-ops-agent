@@ -430,6 +430,7 @@ def main() -> int:
         uvicorn.run(Worlds(Path(args.serve_worlds)), port=PORT, log_level="critical", lifespan="off")
         return 0
     began = time.monotonic()
+    os.environ["STRIPE_TEST_KEY"] = ""  # the stand-ins only
     report = run(os.environ.get("BILLOPS_TEST_PG_DSN", ""), args.at_once, args.only)
     failed = [cell for cell in report["cells"] if cell["problem"]]
     print(table(report))

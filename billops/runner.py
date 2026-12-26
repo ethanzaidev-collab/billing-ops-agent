@@ -392,11 +392,21 @@ def _describe(error: Exception) -> str:
     return f"{type(error).__name__}: {error}"
 
 
+def outside(settings: Settings) -> httpx.AsyncBaseTransport:
+    """Billing and payments are the stand-ins, or a Stripe sandbox if there is a test key for one. Mail stays here."""
+    local = httpx.AsyncHTTPTransport()
+    if not settings.stripe_key:
+        return local
+    from billops.stripe_sandbox import StripeApi, StripeSandbox
+
+    return StripeSandbox(StripeApi(settings.stripe_key, settings.stripe_url), mail=local)
+
+
 @asynccontextmanager
 async def open_runner(settings: Settings | None = None) -> AsyncIterator[Runner]:
     settings = settings or Settings.load()
     async with (
-        httpx.AsyncClient(base_url=settings.world_url, timeout=10) as client,
+        httpx.AsyncClient(base_url=settings.world_url, timeout=10, transport=outside(settings)) as client,
         open_store(settings.database) as store,
     ):
         model, name = make_model(settings), settings.model

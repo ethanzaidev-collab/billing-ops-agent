@@ -43,7 +43,7 @@ def play(home: Path = HOME, port: int = 8261, live: bool = False) -> int:
     for suffix in ("", "-wal", "-shm"):
         Path(f"{agent_db}{suffix}").unlink(missing_ok=True)
     url = f"http://127.0.0.1:{port}"
-    env = {**os.environ, "BILLOPS_DB": str(agent_db), "WORLD_URL": url}
+    env = {**os.environ, "BILLOPS_DB": str(agent_db), "WORLD_URL": url, "STRIPE_TEST_KEY": ""}  # stand-ins only
     if not live:
         env["LLM_PROVIDER"] = "offline"
     env |= {"BILLOPS_DEMO_CLOCK": "1", "BILLOPS_LEASE_SECONDS": "3"}

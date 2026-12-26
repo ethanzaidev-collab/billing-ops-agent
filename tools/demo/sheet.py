@@ -1,6 +1,6 @@
 """Stills of a take on sheets, one every few seconds of film, to look at before encoding.
 
-    ~/upwork-portfolio/_video/.venv/bin/python tools/demo/sheet.py var/takes/take1 [seconds between stills]
+    python tools/demo/sheet.py var/takes/take1 [seconds between stills]
 """
 import json
 import sys

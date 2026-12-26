@@ -36,7 +36,7 @@ class World:
     async def call(self, method: str, path: str, *, key: str | None = None, **kwargs: Any) -> Any:
         headers = {"Idempotency-Key": key} if key else {}
         # The path without its ids: "/customers/account"
-        moment = f"{faults.node.get()}: {method} " + re.sub(r"/[^/]*_\d+", "", path)
+        moment = f"{faults.node.get()}: {method} " + re.sub(r"/[a-z]+_\w+", "", path)
         faults.point(f"{moment} about to be sent")
         try:
             response = await self._client.request(method, path, headers=headers, **kwargs)

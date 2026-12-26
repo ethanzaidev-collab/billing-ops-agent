@@ -31,6 +31,8 @@ class Settings:
     factory: str = ""  # "module:function" that returns a chat model of your own; see BILLOPS_MODEL_FACTORY
     lease_seconds: float = 30.0
     demo_clock: bool = False
+    stripe_key: str = field(default="", repr=False)  # a test key: billing and payments then come from a Stripe sandbox
+    stripe_url: str = "https://api.stripe.com"
 
     @classmethod
     def load(cls, env_file: Path = ROOT / ".env") -> Settings:
@@ -38,6 +40,10 @@ class Settings:
         keys = {name: env.get(f"{name.upper()}_API_KEY", "") for name in ("anthropic", "openai")}
         provider = env.get("LLM_PROVIDER") or next((name for name, key in keys.items() if key), "offline")
         factory = env.get("BILLOPS_MODEL_FACTORY", "")
+        stripe = {
+            "stripe_key": env.get("STRIPE_TEST_KEY", ""),
+            "stripe_url": env.get("STRIPE_URL") or cls.stripe_url,
+        }
         if factory:
             # A model of the operator's own. Its name is whatever LLM_MODEL says, and its price is not known.
             return cls(
@@ -48,6 +54,7 @@ class Settings:
                 factory=factory,
                 lease_seconds=float(env.get("BILLOPS_LEASE_SECONDS", cls.lease_seconds)),
                 demo_clock=env.get("BILLOPS_DEMO_CLOCK") == "1",
+                **stripe,
             )
         if provider not in DEFAULT_MODELS:
             raise SystemExit(f"LLM_PROVIDER must be one of {', '.join(DEFAULT_MODELS)}, not {provider!r}")
@@ -61,4 +68,5 @@ class Settings:
             api_key=keys.get(provider, ""),
             lease_seconds=float(env.get("BILLOPS_LEASE_SECONDS", cls.lease_seconds)),
             demo_clock=env.get("BILLOPS_DEMO_CLOCK") == "1",
+            **stripe,
         )

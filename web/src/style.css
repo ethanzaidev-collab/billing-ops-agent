@@ -833,6 +833,9 @@ button.step:hover {
 .figures section:first-child {
   grid-column: 1 / -1;
 }
+.figures .tall {
+  grid-row: span 2;
+}
 .figures p {
   max-width: 42rem;
   color: var(--ink-2);
