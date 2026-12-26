@@ -14,6 +14,17 @@ An agent that handles billing tickets: double charges, refunds, plan changes. It
 |---|---|---|
 | ![Approval](docs/images/approval_with_a_lower_amount.jpg) | ![Killed and recovered](docs/images/killed_and_recovered.jpg) | ![Figures](docs/images/figures.jpg) |
 
+## What it does
+
+- **Settles a billing ticket from start to finish.** It refunds a double charge, refunds what the policy allows, changes a plan, or says why not and quotes the clause.
+- **Asks when it is not clear** which payment or plan is meant, and goes on with the same ticket when the customer answers.
+- **Stops for a person where the policy says so:** refunds above a limit, and tickets that try to give it orders. A reviewer approves, lowers the amount or rejects. An approval nobody answers passes to the next reviewer.
+- **Survives a crash.** Any worker picks a ticket up at its last checkpoint, and no refund is made twice.
+- **Keeps the record.** Every step is listed with who is answerable for it: code, the model or a person. Every checkpoint can be opened, and a finished ticket can be run again under another policy without paying anything.
+- **Erases a customer** with all tickets, checkpoints and approvals on request.
+
+It comes with a page for reviewers, an HTTP interface and a command line, and keeps its state in SQLite or PostgreSQL.
+
 ## How it works
 
 ```
@@ -275,6 +286,50 @@ Set `BILLOPS_TEST_PG_DSN` to a PostgreSQL server where databases can be created,
 - **A lease is a promise about time.** A worker that freezes for longer than its lease and then wakes up can send one more request before it notices. The key keeps that at one refund. Machines that share a database need clocks that agree.
 - **Tokens do not expire.** They can be revoked. The interface listens on this machine only and has no TLS of its own.
 - **Costs are upper estimates**: list prices, without the discount for cached input.
+
+## Adapting it to your business
+
+What is in a file, and what takes code:
+
+- **The policy.** Limits, windows and the clauses customers are quoted are in `config/policy.yml`. A rule of another kind, a partial refund for a downgrade for example, is a branch in `decide()` in `billops/policy.py`, a pure function with its tests in `tests/test_policy.py`.
+- **Your billing system, payment provider and mail.** `billops/tools.py` speaks to five addresses of the stand-in: customers, an account, refunds, plan changes, mail. Put your own clients behind the same five methods. Two things have to stay: every lookup is bound to the customer the ticket came from, and every write carries the idempotency key and goes to a provider that honours it. No real provider has been connected here.
+- **Tickets in, replies out.** Your helpdesk or mail gateway posts tickets to `/api/tickets` and answers to `/api/tickets/{id}/answers`. It has to vouch for the sender's address, because the agent believes it.
+- **Reviewers.** `config/reviewers.yml` holds the list and the time after which an approval passes on. Sign-in is by token; single sign-on would go in front of the interface.
+- **The model.** A key in `.env`, or any LangChain chat model through `BILLOPS_MODEL_FACTORY`. The prompts are in `billops/language.py`.
+- **Other kinds of ticket,** such as a cancellation or a copy of an invoice: a value for the intent, a branch in the policy, an action and a tool for it. The graph stays as it is.
+- **Your own evaluation.** Write your tickets and what should come of them in the format of `evals/tickets.txt` before a model sees them, and run `evals/blind.py`. The scores above belong to these tickets and this policy, not to yours.
+
+Before real money: TLS and single sign-on, encryption of the checkpoints, a retention period, an alert on the list of failed tickets, and a run against your provider's sandbox. None of that is here.
+
+## Project layout
+
+```
+billops/
+  graph.py        the LangGraph state graph: nodes, branches, the two interrupts
+  policy.py       what is allowed and how much; a pure function of the facts, the account and the policy
+  language.py     the prompts, and the checks on what comes back from the model
+  tools.py        billing, payments and mail, bound to one customer, with idempotency keys
+  runner.py       tickets, answers and approvals in; one step of work; who may do what
+  store.py        queue, leases, answers, tokens, audit; SQLite and PostgreSQL
+  reviewers.py    the rota, and passing on after a timeout
+  rehearsal.py    checkpoints one by one, and running again under another policy
+  api.py          the HTTP interface and the page
+  playground.py   the demo desk: the stand-ins, one worker, and controls to break things
+  models.py       Claude, OpenAI, or a model of your own;  offline.py  the keyword stand-in
+  faults.py       the named moments at which a process can be killed
+config/           policy.yml, reviewers.yml, prices.yml, demo_tickets.json
+mocks/            the billing system, payment provider and mail server of the demo, and its synthetic data
+evals/
+  tickets.txt, conversations.txt    150 labelled cases, committed before a model saw the held-out ones
+  blind.py        prints the prompts, takes the answers, replays them through the graph, grades
+  blind/          the stored answers of every run, each with a hash of its prompt
+  faults.py       kills the agent at every moment and compares the end
+  results/        what the README and the page quote
+tests/            530 tests; e2e/ plays the storyboard in Chrome
+web/              the page (React, TypeScript, Vite); dist/ is the built copy the interface serves
+tools/demo/       the scripts the video was recorded with
+docs/             the video, stills, and how it was recorded
+```
 
 ## License
 
