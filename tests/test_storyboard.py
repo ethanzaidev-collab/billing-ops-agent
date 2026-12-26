@@ -33,6 +33,17 @@ def test_large_refund_waits_and_is_paid_at_the_lowered_amount(bench, tickets):
     assert "in full" not in reply  # the clause about full refunds does not fit a lowered amount
 
 
+def test_asking_again_does_not_bring_what_the_reviewer_left_out(bench, tickets):
+    """$90 is below the limit. Without a rule of its own, a second ticket got it with nobody looking."""
+    bench.submit(tickets["T-1002"])
+    bench.answer("T-1002", amount_cents=190_000)
+    again = tickets["T-1002"].model_copy(update={"id": "T-1002-again"})
+    assert bench.submit(again) == "waiting"
+    assert bench.refunds() == [("ch_1004", 190_000)]
+    assert bench.answer("T-1002-again") == "done"  # a person may still say yes
+    assert bench.refunds() == [("ch_1004", 190_000), ("ch_1004", 9_000)]
+
+
 def test_approval_without_an_amount_pays_the_proposal(bench, tickets):
     bench.submit(tickets["T-1002"])
     bench.answer("T-1002")

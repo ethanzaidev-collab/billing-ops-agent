@@ -53,6 +53,16 @@ def test_limit_is_inclusive(amount, needs):
     assert (decision.action.amount_cents, decision.needs_approval) == (amount, needs)
 
 
+@pytest.mark.parametrize(("amount", "refunded"), [(4900, 1), (15_000, 10_000), (199_000, 190_000)])
+def test_what_is_left_of_a_payment_goes_to_a_person_however_little_it_is(amount, refunded):
+    """Whoever lowered the first refund left the rest out on purpose. Asking again must not bring it."""
+    decision = ask("refund", account(("inv_1", amount, "2026-12-10", refunded)))
+    assert (decision.action.amount_cents, decision.needs_approval) == (amount - refunded, True)
+    assert decision.approval_reasons[-1] == f"{usd(refunded)} of this payment was refunded before."
+    twice = account(("inv_1", 4900, "2026-12-01"), ("inv_1", 4900, "2026-12-01", 4000))
+    assert ask("duplicate_charge", twice).needs_approval
+
+
 @pytest.mark.parametrize(("day", "outcome"), [("2027-03-01", "action"), ("2027-03-02", "outside_window")])
 def test_duplicate_window_ends_after_day_90(day, outcome):
     data = account(("inv_1", 4900, "2026-12-01"), ("inv_1", 4900, "2026-12-01"))

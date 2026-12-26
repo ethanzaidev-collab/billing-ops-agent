@@ -191,7 +191,7 @@ def decide(facts: TicketFacts, account: dict[str, Any], policy: Policy, as_of: d
     else:
         named = named & dated or named or dated
         decision = _refund(charges, invoices, named, policy, as_of)
-    return _with_approval(decision, facts, policy)
+    return _with_approval(decision, facts, policy, charges)
 
 
 def _duplicate(
@@ -288,15 +288,22 @@ def _plan_change(facts: TicketFacts, account: dict, policy: Policy) -> Decision:
         evidence=[f"Current plan {subscription['plan'].title()}, renews on {subscription['period_end']}."],
         action=action,
     )
-    return _with_approval(decision, facts, policy)
+    return _with_approval(decision, facts, policy, {})
 
 
-def _with_approval(decision: Decision, facts: TicketFacts, policy: Policy) -> Decision:
+def _with_approval(
+    decision: Decision, facts: TicketFacts, policy: Policy, charges: dict[str, dict[str, Any]]
+) -> Decision:
     if decision.action is None:
         return decision
     reasons = []
     if decision.action.amount_cents > policy.auto_refund_limit_cents:
         reasons.append(f"The refund is above the automatic limit of {usd(policy.auto_refund_limit_cents)}.")
+    # A reviewer may have lowered an earlier refund of this payment. What they left out must not go out by itself just
+    # because it is small, so whatever is left of a payment is theirs to decide.
+    paid = charges.get(decision.action.charge_id or "")
+    if paid and paid["refunded_cents"] > 0:
+        reasons.append(f"{usd(paid['refunded_cents'])} of this payment was refunded before.")
     if "prorated" in decision.clauses:
         reasons.append("A prorated refund always needs approval.")
     if facts.suspicious:
