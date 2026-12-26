@@ -123,17 +123,27 @@ def usd(cents: int) -> str:
     return f"${cents // 100:,}.{cents % 100:02d}"
 
 
-def _paid_on(charges: dict[str, dict], when: list[str]) -> set[str]:
+def _paid_on(charges: dict[str, dict], invoices: dict[str, dict], when: list[str]) -> set[str]:
     """The payments of a month, or of a day. A bank may book a few days later, so the nearest within three days."""
     found = set()
     for text in when:
         if len(text) == 7:
-            found |= {c["id"] for c in charges.values() if c["charged_on"].startswith(text)}
+            made = {c["id"] for c in charges.values() if c["charged_on"].startswith(text)}
+            # Nothing was paid in that month: they may mean the month they paid for. On December 15, "this month" can be
+            # the one that began, and was paid, on November 16.
+            found |= made or {c["id"] for c in charges.values() if _pays_for(invoices[c["invoice_id"]], text)}
             continue
         day = date.fromisoformat(text)
         apart = {c["id"]: abs((date.fromisoformat(c["charged_on"]) - day).days) for c in charges.values()}
         found |= {one for one, days in apart.items() if days <= 3 and days == min(apart.values())}
     return found
+
+
+def _pays_for(invoice: dict[str, Any], month: str) -> bool:
+    """A monthly invoice that reaches into this month. A year's invoice is not the payment of any one month."""
+    return (
+        invoice["interval"] == "month" and invoice["period_start"][:7] < month and invoice["period_end"] > f"{month}-01"
+    )
 
 
 def _left(charge: dict[str, Any]) -> int:
@@ -167,7 +177,7 @@ def decide(facts: TicketFacts, account: dict[str, Any], policy: Policy, as_of: d
     said = {charges[c]["invoice_id"] for c in exact}
     whole = (set(facts.invoice_ids) | {declined[c] for c in facts.charge_ids if c in declined}) - said
     named = exact | {c["id"] for c in charges.values() if c["invoice_id"] in whole}
-    dated = _paid_on(charges, facts.paid_on)
+    dated = _paid_on(charges, invoices, facts.paid_on)
 
     if facts.intent == "duplicate_charge":
         decision = _duplicate(charges, invoices, named, dated, policy, as_of)

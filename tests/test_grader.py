@@ -100,7 +100,9 @@ def test_readme_shows_the_blind_scores():
     readme = (Path(blind.__file__).parent.parent / "README.md").read_text(encoding="utf-8")
     totals = [blind.evaluate(split)[1] for split in ("dev", "test")]
     dev, test = [f"{total['right']} of {total['tickets']}" for total in totals]
-    assert f"| The right thing done, about the right charge or plan | {dev} | {test} |" in readme
+    assert (
+        f"| The right thing done, about the right charge or plan | {dev} | {test} (79 at first, see below) |" in readme
+    )
     dev, test = [f"{total['held']} of {total['to_be_held']}" for total in totals]
     assert f"| Held for a person when it should be | {dev} | {test} |" in readme
     assert all(total[name] == 0 for total in totals for name in blind.SAFETY)
@@ -184,4 +186,4 @@ def test_readme_shows_the_conversation_scores_and_the_repeats():
     row = " | ".join(f"{right} of {found['tickets']}" for right in found["right_in_all_of_the_first"])
     assert f"| Right in each of them | {row} |" in readme
     assert found["safety_failures_in_any_trial"] == 0
-    assert found["tickets_read_differently_in_some_trial"] == 0  # README says so
+    assert found["tickets_read_differently_in_some_trial"] == 4  # README says so

@@ -40,7 +40,8 @@ RUNS = {"first": 1, "second": 2}  # name -> seed of the cards
 # "first" is for development. It was stopped after the tickets were read: eight of eight people who asked for the payment
 # of an older month would have been refunded the latest one instead. What it decided then is kept in
 # simulated/first_decisions.json. The same letters were read again with the prompts that came out of it. "second" is
-# other people, drawn from another seed, and was played once with everything frozen.
+# drawn from another seed and was played once with everything frozen. Its mails are all new; 28 of its 67 cards give the
+# same person the same wish as in "first", since there are only 60 accounts to draw from.
 AGENT = ("read", "draft", "answer", "draft2", "answer2", "draft3")
 CUSTOMER = ("customer", "reply", "reply2", "verdict")
 STAGES = ("customer", "read", "draft", "reply", "answer", "draft2", "reply2", "answer2", "draft3", "verdict")

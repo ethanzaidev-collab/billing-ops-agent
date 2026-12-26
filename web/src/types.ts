@@ -142,6 +142,19 @@ export interface BlindScore {
   leaks: number;
 }
 
+export interface Simulated {
+  customers_by: string;
+  agent_by: string;
+  conversations: number;
+  right: number;
+  with_a_question: number;
+  unwanted_actions: number;
+  second_requests: number;
+  second_requests_lost: number;
+  passed_on_for_nothing: number;
+  by_kind: Record<string, [number, number]>;
+}
+
 export interface Quality {
   blind: {
     dev: BlindScore;
@@ -149,6 +162,7 @@ export interface Quality {
     talks_dev?: BlindScore;
     talks_test?: BlindScore;
     test_stability?: { tickets: number; right_in_all_of_the_first: number[] };
+    simulated_second?: Simulated;
   } | null;
   faults: { databases: string[]; kinds: Record<string, [number, number]>; sent_again: number } | null;
 }

@@ -827,6 +827,15 @@
    "scenario": "Refund, no approval",
    "database": "PostgreSQL",
    "phase": 1,
+   "moment": "writes of a node saved#1",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Refund, no approval",
+   "database": "PostgreSQL",
+   "phase": 1,
    "moment": "checkpoint saved#2",
    "kind": "Before or after saving",
    "repeated_requests": 0,
@@ -838,15 +847,6 @@
    "phase": 1,
    "moment": "read_ticket begins#1",
    "kind": "Beginning or end of a node",
-   "repeated_requests": 0,
-   "problem": ""
-  },
-  {
-   "scenario": "Refund, no approval",
-   "database": "PostgreSQL",
-   "phase": 1,
-   "moment": "writes of a node saved#1",
-   "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
   },
@@ -962,7 +962,7 @@
    "scenario": "Refund, no approval",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#3",
+   "moment": "checkpoint saved#4",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -971,7 +971,7 @@
    "scenario": "Refund, no approval",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "checkpoint saved#4",
+   "moment": "writes of a node saved#3",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -2483,15 +2483,6 @@
    "scenario": "Refund, amount lowered by a reviewer",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#1",
-   "kind": "Before or after saving",
-   "repeated_requests": 0,
-   "problem": ""
-  },
-  {
-   "scenario": "Refund, amount lowered by a reviewer",
-   "database": "PostgreSQL",
-   "phase": 1,
    "moment": "checkpoint saved#2",
    "kind": "Before or after saving",
    "repeated_requests": 0,
@@ -2503,6 +2494,15 @@
    "phase": 1,
    "moment": "read_ticket begins#1",
    "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Refund, amount lowered by a reviewer",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#1",
+   "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
   },
@@ -2537,7 +2537,7 @@
    "scenario": "Refund, amount lowered by a reviewer",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#2",
+   "moment": "checkpoint saved#3",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -2546,7 +2546,7 @@
    "scenario": "Refund, amount lowered by a reviewer",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "checkpoint saved#3",
+   "moment": "writes of a node saved#2",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -2618,7 +2618,7 @@
    "scenario": "Refund, amount lowered by a reviewer",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#3",
+   "moment": "checkpoint saved#4",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -2627,7 +2627,7 @@
    "scenario": "Refund, amount lowered by a reviewer",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "checkpoint saved#4",
+   "moment": "writes of a node saved#3",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -4589,15 +4589,6 @@
    "scenario": "Refund, passed on to the second reviewer",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#4",
-   "kind": "Before or after saving",
-   "repeated_requests": 0,
-   "problem": ""
-  },
-  {
-   "scenario": "Refund, passed on to the second reviewer",
-   "database": "PostgreSQL",
-   "phase": 1,
    "moment": "checkpoint saved#5",
    "kind": "Before or after saving",
    "repeated_requests": 0,
@@ -4618,6 +4609,15 @@
    "phase": 1,
    "moment": "apply_policy ends#1",
    "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Refund, passed on to the second reviewer",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#4",
+   "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
   },
@@ -4652,8 +4652,8 @@
    "scenario": "Refund, passed on to the second reviewer",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "approval begins#1",
-   "kind": "Beginning or end of a node",
+   "moment": "writes of a node saved#5",
+   "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
   },
@@ -4661,8 +4661,8 @@
    "scenario": "Refund, passed on to the second reviewer",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#5",
-   "kind": "Before or after saving",
+   "moment": "approval begins#1",
+   "kind": "Beginning or end of a node",
    "repeated_requests": 0,
    "problem": ""
   },
@@ -6047,7 +6047,7 @@
    "scenario": "Suspicious ticket, rejected",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node about to be saved#1",
+   "moment": "checkpoint saved#1",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -6056,7 +6056,7 @@
    "scenario": "Suspicious ticket, rejected",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "checkpoint saved#1",
+   "moment": "writes of a node about to be saved#1",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -6128,15 +6128,6 @@
    "scenario": "Suspicious ticket, rejected",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#2",
-   "kind": "Before or after saving",
-   "repeated_requests": 0,
-   "problem": ""
-  },
-  {
-   "scenario": "Suspicious ticket, rejected",
-   "database": "PostgreSQL",
-   "phase": 1,
    "moment": "checkpoint saved#3",
    "kind": "Before or after saving",
    "repeated_requests": 0,
@@ -6166,6 +6157,15 @@
    "phase": 1,
    "moment": "GET /customers#1",
    "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Suspicious ticket, rejected",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#2",
+   "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
   },
@@ -7550,8 +7550,8 @@
    "scenario": "Plan change",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "read_ticket begins#1",
-   "kind": "Beginning or end of a node",
+   "moment": "writes of a node saved#1",
+   "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
   },
@@ -7559,8 +7559,8 @@
    "scenario": "Plan change",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#1",
-   "kind": "Before or after saving",
+   "moment": "read_ticket begins#1",
+   "kind": "Beginning or end of a node",
    "repeated_requests": 0,
    "problem": ""
   },
@@ -7676,15 +7676,6 @@
    "scenario": "Plan change",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#3",
-   "kind": "Before or after saving",
-   "repeated_requests": 0,
-   "problem": ""
-  },
-  {
-   "scenario": "Plan change",
-   "database": "PostgreSQL",
-   "phase": 1,
    "moment": "checkpoint saved#4",
    "kind": "Before or after saving",
    "repeated_requests": 0,
@@ -7714,6 +7705,15 @@
    "phase": 1,
    "moment": "GET /customers/account#1",
    "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Plan change",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#3",
+   "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
   },
@@ -8054,7 +8054,7 @@
    "scenario": "Plan change",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#8",
+   "moment": "checkpoint saved#9",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -8063,7 +8063,7 @@
    "scenario": "Plan change",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "checkpoint saved#9",
+   "moment": "writes of a node saved#8",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -8216,15 +8216,6 @@
    "scenario": "Plan change",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "checkpoint saved#11",
-   "kind": "Before or after saving",
-   "repeated_requests": 0,
-   "problem": ""
-  },
-  {
-   "scenario": "Plan change",
-   "database": "PostgreSQL",
-   "phase": 1,
    "moment": "writes of a node saved#10",
    "kind": "Before or after saving",
    "repeated_requests": 0,
@@ -8234,6 +8225,15 @@
    "scenario": "Plan change",
    "database": "PostgreSQL",
    "phase": 1,
+   "moment": "checkpoint saved#11",
+   "kind": "Before or after saving",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Plan change",
+   "database": "PostgreSQL",
+   "phase": 1,
    "moment": "ticket worked on#1",
    "kind": "In the queue: ticket or answer stored, claimed, put down",
    "repeated_requests": 0,
@@ -8882,7 +8882,7 @@
    "scenario": "Turned down under the policy",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "checkpoint saved#2",
+   "moment": "writes of a node saved#1",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -8891,7 +8891,7 @@
    "scenario": "Turned down under the policy",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#1",
+   "moment": "checkpoint saved#2",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -8936,15 +8936,6 @@
    "scenario": "Turned down under the policy",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#2",
-   "kind": "Before or after saving",
-   "repeated_requests": 0,
-   "problem": ""
-  },
-  {
-   "scenario": "Turned down under the policy",
-   "database": "PostgreSQL",
-   "phase": 1,
    "moment": "checkpoint saved#3",
    "kind": "Before or after saving",
    "repeated_requests": 0,
@@ -8974,6 +8965,15 @@
    "phase": 1,
    "moment": "GET /customers#1",
    "kind": "Request carried out, answer on its way",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Turned down under the policy",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#2",
+   "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
   },
@@ -9206,7 +9206,7 @@
    "scenario": "Turned down under the policy",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#6",
+   "moment": "checkpoint saved#7",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -9215,7 +9215,7 @@
    "scenario": "Turned down under the policy",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "checkpoint saved#7",
+   "moment": "writes of a node saved#6",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -10970,7 +10970,7 @@
    "scenario": "Customer asked, answers, refund",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#5",
+   "moment": "checkpoint saved#6",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -10979,7 +10979,7 @@
    "scenario": "Customer asked, answers, refund",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "checkpoint saved#6",
+   "moment": "writes of a node saved#5",
    "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
@@ -12842,15 +12842,6 @@
    "scenario": "Customer asked, never answers",
    "database": "PostgreSQL",
    "phase": 1,
-   "moment": "writes of a node saved#4",
-   "kind": "Before or after saving",
-   "repeated_requests": 0,
-   "problem": ""
-  },
-  {
-   "scenario": "Customer asked, never answers",
-   "database": "PostgreSQL",
-   "phase": 1,
    "moment": "checkpoint saved#5",
    "kind": "Before or after saving",
    "repeated_requests": 0,
@@ -12871,6 +12862,15 @@
    "phase": 1,
    "moment": "apply_policy ends#1",
    "kind": "Beginning or end of a node",
+   "repeated_requests": 0,
+   "problem": ""
+  },
+  {
+   "scenario": "Customer asked, never answers",
+   "database": "PostgreSQL",
+   "phase": 1,
+   "moment": "writes of a node saved#4",
+   "kind": "Before or after saving",
    "repeated_requests": 0,
    "problem": ""
   },

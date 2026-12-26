@@ -4,6 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from billops.policy import Policy, TicketFacts, decide, usd
+from mocks.seed import add_months
 
 POLICY = Policy.load()
 
@@ -24,13 +25,13 @@ def account(*charges: tuple, plan: str = "team", interval: str = "month", **subs
                 "refund_count": int(refunded > 0),
             }
         )
-        year = int(day[:4])
-        ends = f"{year + 1}{day[4:]}" if interval == "year" else day
+        ends = add_months(date.fromisoformat(day), 12 if interval == "year" else 1).isoformat()
         invoices[invoice] = {
             "id": invoice,
             "plan": plan,
             "interval": interval,
             "amount_cents": amount,
+            "period_start": day,
             "period_end": ends,
         }
     base = {"id": "sub_1", "plan": plan, "scheduled_plan": None, "period_end": "2027-01-01", "change_count": 0}
@@ -173,6 +174,19 @@ def test_a_month_without_a_payment_is_asked_about_not_guessed():
     decision = ask("refund", account(*THREE_MONTHS), paid_on=["2026-08"])
     assert (decision.outcome, decision.action, len(decision.evidence)) == ("ask", None, 3)
     assert ask("refund", account(*THREE_MONTHS), paid_on=["2026-10-16"]).outcome == "ask"  # no payment near that day
+
+
+def test_a_month_that_was_paid_for_in_the_one_before():
+    """On December 15, "I did not use this month" can be the month that began, and was paid, on November 16."""
+    data = account(("inv_1", 4900, "2026-10-16"), ("inv_2", 4900, "2026-11-16"))
+    assert ask("refund", data, paid_on=["2026-12"]).evidence == ["ch_2: $49.00 on 2026-11-16 for inv_2"]
+    assert ask("refund", data, paid_on=["2026-11"]).evidence == ["ch_2: $49.00 on 2026-11-16 for inv_2"]
+    assert ask("refund", data, paid_on=["2027-01"]).outcome == "ask"
+
+
+def test_a_year_is_not_the_payment_of_one_of_its_months():
+    data = account(("inv_1", 49000, "2026-06-16"), interval="year")
+    assert ask("refund", data, paid_on=["2026-10"]).outcome == "ask"
 
 
 def test_a_reference_and_a_date_that_do_not_go_together_are_asked_about():

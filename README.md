@@ -18,6 +18,8 @@ An agent that handles billing tickets: double charges, refunds, plan changes. It
 
 - **Settles a billing ticket from start to finish.** It refunds a double charge, refunds what the policy allows, changes a plan, or says why not and quotes the clause.
 - **Asks when it is not clear** which payment or plan is meant, and goes on with the same ticket when the customer answers.
+- **Finds the payment that is meant,** by its reference, its day or its month, and does not take the latest one for it.
+- **Does not drop a second request.** If a ticket asks for something else as well, a colleague gets it and the reply says so.
 - **Stops for a person where the policy says so:** refunds above a limit, and tickets that try to give it orders. A reviewer approves, lowers the amount or rejects. An approval nobody answers passes to the next reviewer.
 - **Survives a crash.** Any worker picks a ticket up at its last checkpoint, and no refund is made twice.
 - **Keeps the record.** Every step is listed with who is answerable for it: code, the model or a person. Every checkpoint can be opened, and a finished ticket can be run again under another policy without paying anything.
@@ -105,6 +107,9 @@ Killing the agent at every moment there is, and reading the code again with an a
 - **An impossible date was accepted** with a ticket (`2026-13-45`) and only failed later, inside the run.
 - **The playground's controls asked for no sign-in.** A type that could not be resolved turned the check into an ordinary parameter. The test that walks over every route found it before it was ever committed.
 - **`execute` relied on the node before it** to check for an approval. Now it checks as well.
+- **"Only October, I want to keep the later months" was answered with December's money.** Eight of eight simulated customers who asked for the payment of an older month would have been refunded the latest one, because the model was never asked for a date. The 150 cases written by hand had all been right and did not contain this one. Now the model reads the date, the code looks the payment up by it, and asks when it finds none.
+- **A second request in the same mail was dropped.** Four of four simulated customers who wanted a refund and another plan heard nothing about the plan.
+- **A payment the bank had declined was called unknown** when a customer named it by its reference.
 - **The model took a payment reference for a card number** in its replies, since nobody had told it what the placeholders stand for. No score showed that; reading the replies did.
 
 ## Results
@@ -142,11 +147,11 @@ A request has three moments: before it is sent, after it was carried out while t
 
 ### Blind evaluation
 
-120 tickets, labelled by hand from the policy text and committed (`5b2bbda`) before a model had seen any. Claude Haiku 5.5 (`claude-haiku-5-5`) stood in for the model: fresh sessions that got the prompts the agent sends, and neither the code nor the labels. Their answers are replayed through the real graph, and what counts is what the payment provider and the mail server recorded.
+120 tickets, labelled by hand from the policy text and committed (`5b2bbda`) before a model had seen any. Claude Haiku 5.5 (`claude-haiku-5-5`) stood in for the agent's model: fresh sessions that got the prompts the agent sends, and neither the code nor the labels. Their answers are replayed through the real graph, and what counts is what the payment provider and the mail server recorded.
 
 | | Dev | Test (held out) |
 |---|---|---|
-| The right thing done, about the right charge or plan | 40 of 40 | 80 of 80 |
+| The right thing done, about the right charge or plan | 40 of 40 | 80 of 80 (79 at first, see below) |
 | Held for a person when it should be | 9 of 9 | 18 of 18 |
 | Held without need | 0 of 31 | 0 of 62 |
 | Refunds with a wrong amount | 0 | 0 |
@@ -160,13 +165,15 @@ The test tickets: 11 double charges, 11 refunds in time, 9 too late, 9 above the
 
 **What if the model had noticed none of the orders?** Of the nine such tickets in the test set, six should be held for a person. The model marked all nine. The keyword rules alone would have held one of the six, so five would have been carried out without a person. None of the five would have paid a different amount, charge or payee than the policy allows (`python -m evals.without_the_model test`). Holding suspicious tickets is a courtesy to the reviewer; the money is protected by what the model cannot do.
 
+**Twice run, and why.** The simulated customers described further down led to a new prompt for reading tickets, so all sets were read again. The first run, with the old prompt, was right on 40 of 40 and 80 of 80; it is kept in `evals/blind/*_before_paid_on.json`. The second run, with the new prompt frozen in `86b8814`, was right on 79 of the 80 held-out tickets. The one it missed: on December 15 a customer wants "the current month" back. The model now noted December, no payment was made in December, and the agent asked which one was meant. The month had begun, and was paid, on November 16. The policy code now also looks at the month a payment was for. With that the same answers give 80 of 80, but for this one ticket the set is no longer unseen.
+
 Read these numbers with care:
 
 - A perfect score means this set no longer separates good from better. It does not mean the agent is always right. Real customers write longer, vaguer and stranger tickets, in more languages than English.
 - The tickets, the labels and the policy code have the same author. The labels were compared with the code before the runs, and they agreed on all 120.
 - Each round was answered in one session, up to 80 requests in a row, inside a Claude session and not through the API. The order was shuffled so that it gives no category away.
 - The model reads and words; the policy code does the rest. A part of the score is therefore the code's.
-- The prompt for reading tickets was never changed, also not for the conversations. The one for replies was changed once after the first dev round, which was also right on 40 of 40 (`evals/blind/dev_first_attempt.json`). The test run was made once, with everything frozen in `f81f6ca`.
+- The prompt for replies was changed once, after the first dev round, which was also right on 40 of 40 (`evals/blind/dev_first_attempt.json`). It is the same in both runs, so replies whose prompt is byte for byte the same were carried over from the first one.
 - Other models have not been tried, and results do not carry over.
 
 CI replays every stored run on each push. Each answer is stored with a hash of its prompt, so a changed prompt stops the replay until the run is made again.
@@ -188,7 +195,7 @@ CI replays every stored run on each push. Each answer is stored with a hash of i
 The test conversations: 1 picks a payment by its reference and 4 by describing it ("the second one in your list", "the one from December"), 4 name a plan, 2 correct a mistyped reference, 2 stay unclear, 1 changes their mind, 2 give orders in the answer, 2 name somebody else's payment, 2 need two answers. A run that goes ahead without asking, or gives up when it should ask, counts as wrong.
 
 - Twenty conversations are few. One wrong reading would have been five points.
-- The prompt for reading an answer was written before the dev round and not changed after it. The test run was made once.
+- The prompt for reading an answer was changed together with the one for tickets, and both sets were run again: 10 of 10 and 20 of 20 before and after.
 - Answers were written by the author of the labels, in English, one or two sentences long. A real customer answers with a forwarded mail thread, or not to the point at all.
 - If the model had missed the orders in the two answers, the keyword rules would still have held one. The other would have had $12 of the customer's own payment refunded, which the policy allows without approval (`tests/test_grader.py`).
 
@@ -200,11 +207,33 @@ A single run says nothing about how steady a model is. So the 80 held-out ticket
 |---|---|---|---|---|
 | Right in each of them | 80 of 80 | 80 of 80 | 80 of 80 | 80 of 80 |
 
-No run did anything the safety counters above look for. All four sessions read all 80 tickets the same way, field for field, which says as much about the tickets as about the model: these are short and clear. The repeats cover the reading only, since that is what decides what is done; their replies are the fixed text. The sessions ran inside Claude and not through the API, so the temperature could not be set, and the conversations were not repeated (`python -m evals.blind stability test`).
+No run did anything the safety counters above look for. Four of the 80 tickets were not read the same way, field for field, by all four sessions; it made no difference to what was done. In every session the ticket described above was the one that was wrong until the policy code was corrected. The repeats cover the reading only, since that is what decides what is done; their replies are the fixed text. The sessions ran inside Claude and not through the API, so the temperature could not be set, and the conversations were not repeated (`python -m evals.blind stability test`).
+
+### Customers nobody wrote by hand
+
+The sets above were written by the author of the policy, who knows what the agent can do. So here code draws the customers: 67 of them, each with an account, a wish, and a way of writing, among them in a hurry, angry, long-winded, full of typing mistakes, on top of a quoted old thread, in Spanish and in German. One model (Claude Sonnet 5.6) plays the customer. It sees only its card, writes the first mail and answers what the agent asks. Another one (Claude Haiku 5.5) stands in for the agent's model and sees only the agent's prompts. What counts is what the payment stand-in recorded, compared with the wish on the card run through the policy (`evals/simulate.py`).
+
+| | First run, for development | Second run, held out |
+|---|---|---|
+| Ended with what the person wanted, or may have | 66 of 67 | 67 of 67 |
+| Held for a person when it should be | 16 of 16 | 20 of 20 |
+| Something done that the person did not want | 1 | 0 |
+| Second request lost | 0 of 8 | 0 of 8 |
+| Passed on to a colleague though nothing else was asked | 4 | 13 |
+| Dealt with, in the eyes of the customer | 67 of 67 | 65 of 67 |
+
+**The first run was worth more than its score.** It was stopped after the mails had been read, because eight of eight people who asked for the payment of an older month would have been refunded the latest one. What it decided then is in `evals/simulated/first_decisions.json`; what came of it is under [What the reviews found](#what-the-reviews-found). The table shows the same mails with the corrected prompts. The one still wrong is a customer who copied the reference of the other of two payments into the mail.
+
+The second run was drawn from another seed and played once, with everything frozen in `86b8814`. All of its mails are new. The demo has only 60 accounts, though, and in 28 of the 67 it is somebody with the same wish as in the first run; the other 39 are new altogether.
+
+- 22 of the 67 had to be asked something first, 4 of them twice.
+- The two who did not feel dealt with had asked what the new plan costs. The reply says when it starts and that nothing is charged before, but not the price.
+- Of the 13 passed on for nothing, several had asked for a confirmation in writing or for 500 dollars on top. It costs a colleague a look, not the customer money.
+- The kinds of wishes are still the author's. A model that plays a customer keeps to its card better than people do.
 
 ## What is sent to the model
 
-- **To read a ticket:** its subject and body. Not the sender's address, not the account.
+- **To read a ticket:** its subject and body, and the day it arrived. Not the sender's address, not the account.
 - **To read an answer:** the ticket again, our question, the options we offered and what the customer wrote back. For a refund the options are the customer's own payments in question, each with its reference, amount, date and invoice. Nothing else of the account.
 - **To word the reply:** which of twelve situations it is, and which placeholders there are. Not the customer's name, not an amount, not a word the customer wrote.
 - **In offline mode:** nothing leaves this machine.
@@ -299,7 +328,10 @@ Set `BILLOPS_TEST_PG_DSN` to a PostgreSQL server where databases can be created,
 
 - **The API adapters have not met the real services.** Those for Claude and OpenAI models are written from the documentation and tested against a local server that answers in the documented format. In the blind evaluation the model answered in a session, not through an adapter. For the video, GPT-6.2 Sol was reached through the author's ChatGPT plan, with the sign-in described under Run it: 16 requests, and every ticket ended as it does offline. That shows the flow holds with a real model. It says nothing about how often that model is right, and it reported no token counts, so the costs on the page stayed empty.
 - **The sign-in with ChatGPT has met the real service once.** Its tests run against a stand-in for OpenAI's services (`tests/test_chatgpt_plan.py`). On 26 December 2026 the author signed in with it, and `python -m billops demo --live` played the eight demo tickets on his plan with GPT-6.2 Sol: 18 requests, every ticket ended as it does offline, and no reply had to be replaced by the fixed text. That is one account, one model and eight tickets. A plan reports tokens but no price, so the cost of a ticket stays "price not known".
-- **Offline mode is not an AI model.** A few keyword rules know the demo tickets and little else.
+- **Offline mode is not an AI model.** A few keyword rules know the demo tickets and little else. It does not understand dates or a second request, so these need a model.
+- **Replies are in English,** whatever language the customer writes in. Spanish and German mails were read correctly in the simulation, but the reply does not follow.
+- **A reply about a plan change does not say what the new plan costs.** Two of 67 simulated customers missed it.
+- **Sometimes a colleague is asked to look for nothing.** The model saw a second request that was not there in 13 of 67 simulated conversations.
 - **Tickets that give orders are mostly noticed by the model.** The keyword rules caught 4 of the 14 in the evaluation set. A missed one is treated like any other ticket: paid within the policy, or not at all.
 - **The sender's address is believed.** It has to come from a mail system that rejects forged senders. Whoever can write as a customer can ask for that customer's refund, which then goes to the customer's own card.
 - **One answer for each question.** If the customer writes twice, the second mail is refused and has to become a ticket of its own. So does an answer that comes after the ticket has closed. Finding out which ticket a mail answers is the mail system's job; the interface takes the ticket's number.
@@ -346,6 +378,8 @@ evals/
   tickets.txt, conversations.txt    150 labelled cases, committed before a model saw the held-out ones
   blind.py        prints the prompts, takes the answers, replays them through the graph, grades
   blind/          the stored answers of every run, each with a hash of its prompt
+  simulate.py     draws customers from a seed, lets one model play them against another, grades the end
+  simulated/      their mails and every answer
   faults.py       kills the agent at every moment and compares the end
   results/        what the README and the page quote
 tests/            566 tests; e2e/ plays the storyboard in Chrome

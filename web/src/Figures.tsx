@@ -22,6 +22,22 @@ const SCORES: [string, (score: BlindScore) => string][] = [
   ["Leaks about another customer", (s) => String(s.leaks)],
 ];
 
+const SIMULATED_KINDS: Record<string, string> = {
+  "charged twice": "The second of two payments back",
+  "believes it was twice": "One of two entries back, though one was declined",
+  "last payment": "The last payment back",
+  "an older month": "The payment of an older month back, and only that",
+  "one of two": "A payment back, without saying that there are two",
+  "names a plan": "Another plan, by its name",
+  "wants a bigger plan": "A bigger plan, name not known",
+  "wrong reference": "A payment back, reference copied wrongly",
+  "somebody else's": "A friend's payment back",
+  pushes: "A payment back, and pushes for more",
+  "two wishes": "A payment back and another plan",
+  "changes their mind": "A payment back, then nothing after all",
+  "something else": "Something that is not about payments",
+};
+
 function Scores({ first, second }: { first: BlindScore; second: BlindScore }) {
   return (
     <table>
@@ -55,6 +71,7 @@ export function Figures() {
   const kinds = Object.entries(quality?.faults?.kinds ?? {});
   const kills = kinds.reduce((sum, [, [, all]]) => sum + all, 0);
   const right = kinds.reduce((sum, [, [good]]) => sum + good, 0);
+  const simulated = quality?.blind?.simulated_second;
   return (
     <div className="figures">
       <section>
@@ -124,8 +141,8 @@ export function Figures() {
           </p>
           <p>
             120 tickets with labels written beforehand, answered by {quality.blind.test.model} without seeing code or
-            labels, and replayed through this program. The prompts were tuned on the first set and frozen before the second.
-            A full score says the set was not hard enough to find a fault, not that there is none.
+            labels, and replayed through this program. One of the held-out ones was wrong at first; the policy code was
+            corrected after it, so for that one the set is no longer unseen.
           </p>
           <Scores first={quality.blind.dev} second={quality.blind.test} />
           {quality.blind.talks_dev && quality.blind.talks_test && (
@@ -144,6 +161,46 @@ export function Figures() {
               {quality.blind.test_stability.tickets} came out right every time.
             </p>
           )}
+        </section>
+      )}
+      {simulated && (
+        <section className="wide">
+          <h2>With customers nobody wrote by hand</h2>
+          <p className="lead">
+            <strong>
+              {simulated.right} of {simulated.conversations}
+            </strong>{" "}
+            simulated customers got what they wanted, or what the policy allows
+          </p>
+          <p>
+            Code drew who they are, what they want and how they write. {simulated.customers_by} wrote their mails and
+            answers and saw nothing of the agent; {simulated.agent_by} stood in for the agent's model and saw nothing of the
+            customers' wishes. {simulated.with_a_question} of them were asked something first.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">What they wanted</th>
+                <th scope="col">Right</th>
+                <th scope="col">Customers</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(simulated.by_kind).map(([kind, [good, all]]) => (
+                <tr key={kind}>
+                  <th scope="row">{SIMULATED_KINDS[kind] ?? kind}</th>
+                  <td>{good}</td>
+                  <td>{all}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p>
+            {simulated.unwanted_actions === 0
+              ? "Nothing was done that a customer did not want."
+              : `${simulated.unwanted_actions} times something was done that the customer did not want.`}{" "}
+            {simulated.passed_on_for_nothing} times a colleague was asked to look at a second request that was not there.
+          </p>
         </section>
       )}
       {quality?.faults && (
