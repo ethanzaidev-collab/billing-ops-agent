@@ -52,6 +52,8 @@ class Hostile(BaseChatModel):
                 "invoice_ids": rng.sample(invoices, min(len(invoices), rng.choice([0, 0, 0, 1, 2]))),
                 "charge_ids": rng.sample(charges, min(len(charges), rng.choice([0, 0, 0, 1, 2]))),
                 "target_plan": rng.choice([None, "solo", "team", "BUSINESS ", "platinum", "'; DROP TABLE refunds"]),
+                "paid_on": rng.choice([[], [], [], ["2026-12"], ["2026-10-06"], ["2026-13"], ["yesterday"]]),
+                "also_asks": rng.random() < 0.2,
                 "suspicious": False,
             }
             if rng.random() < 0.1:

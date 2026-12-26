@@ -307,7 +307,8 @@ def create_app(runner: Runner | None = None, playground: Any = None) -> FastAPI:
 
 def overview(row: dict[str, Any]) -> dict[str, Any]:
     """One line of the list. `summary` is as old as the last time a worker put the ticket down."""
-    empty = {"status": "new", "situation": "", "suspicious": False, "waiting_for": None, "proposal": None}
+    empty = {"status": "new", "situation": "", "waiting_for": None, "proposal": None}
+    empty |= {"suspicious": False, "passed_on": False}
     empty |= {"refunded_cents": 0, "model_calls": 0, "input_tokens": 0, "output_tokens": 0, "cost_microusd": 0}
     summary = {**empty, **json.loads(row["summary"])}
     if row["queue"] in ("failed", "erasing"):

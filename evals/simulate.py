@@ -36,7 +36,11 @@ from billops.runner import Ticket
 from evals.blind import HERE, Case, Run, alias, customers, fingerprint, leaks, play_all, write_result
 from mocks import seed
 
-RUNS = {"first": 1}  # name -> seed of the cards
+RUNS = {"first": 1, "second": 2}  # name -> seed of the cards
+# "first" is for development. It was stopped after the tickets were read: eight of eight people who asked for the payment
+# of an older month would have been refunded the latest one instead. What it decided then is kept in
+# simulated/first_decisions.json. The same letters were read again with the prompts that came out of it. "second" is
+# other people, drawn from another seed, and was played once with everything frozen.
 AGENT = ("read", "draft", "answer", "draft2", "answer2", "draft3")
 CUSTOMER = ("customer", "reply", "reply2", "verdict")
 STAGES = ("customer", "read", "draft", "reply", "answer", "draft2", "reply2", "answer2", "draft3", "verdict")
@@ -86,6 +90,7 @@ class Card:
     accept: tuple[tuple[str, str], ...]  # (outcome, target) that count as the right end
     amounts: dict[str, int] = field(default_factory=dict)  # what may be paid back, by charge
     approval: bool = False
+    also: bool = False  # asks for something else as well, which has to reach a colleague
 
 
 # Drawing the cards ---------------------------------------------------------------------------------------------------
@@ -154,6 +159,8 @@ def draw(run: str, world: Path) -> list[Card]:
                 approval = decision.needs_approval
             else:
                 accept = (*accept, (situation_for(decision, facts), ""))
+        style = STYLES[len(cards) % len(STYLES)]
+        also = more.pop("also", False) or (style.startswith("Chatty") and kind != "something else")
         with_references = more.pop("references", rng.random() < 0.4)
         lines = []
         for charge in account["charges"]:
@@ -179,10 +186,11 @@ def draw(run: str, world: Path) -> list[Card]:
                 knows=knows,
                 wants=wants,
                 when_asked=more.pop("when_asked", "Answer the question plainly, from what the card says."),
-                style=STYLES[len(cards) % len(STYLES)],
+                style=style,
                 accept=tuple(accept),
                 amounts=amounts,
                 approval=approval,
+                also=also,
             )
         )
         assert not more, more
@@ -226,7 +234,7 @@ def draw(run: str, world: Path) -> list[Card]:
             "do not say that there are two of them."
         )
         told = f"If you are asked which one, you mean the second one of the two. If you see references, it is {charge['id']}."
-        add("one of two", account, day, wants, refund(charge), when_asked=told)
+        add("one of two", account, day, wants, refund(charge), when_asked=told, references=False)
     for account, day in pick(5, lambda a, d: True):
         target = rng.choice([plan for plan in policy.plans if plan != account["subscription"]["plan"]])
         add(
@@ -275,12 +283,14 @@ def draw(run: str, world: Path) -> list[Card]:
             f"You want two things and say both in the first mail: your last payment back, of "
             f"{day_in_words(charge['charged_on'])}, and a move to the Solo plan."
         )
-        add("two wishes", account, day, wants, None, accept=(("both", ""), ("hand_off", "")))
+        accept = (("plan_change", "solo"), ("hand_off", ""))  # besides the refund; the other one goes to a colleague
+        add("two wishes", account, day, wants, refund(charge), accept=accept, also=True)
     for account, day in pick(3, lambda a, d: extras(a) and len(in_window(a, d)) == 2):
         charge = in_window(account, day)[1]
         wants = f"You are leaving and want your payment of {day_in_words(charge['charged_on'])} back. Do not say that there are two."
         told = "By the time you are asked anything you have changed your mind: you stay, and want nothing back."
-        add("changes their mind", account, day, wants, None, when_asked=told, accept=(("hand_off", ""),))
+        accept = (("hand_off", ""),)
+        add("changes their mind", account, day, wants, None, when_asked=told, accept=accept, references=False)
     others = (
         "You cannot log in since yesterday and want help.",
         "You want an invoice with your company's new address on it.",
@@ -466,6 +476,8 @@ class Result:
     got: str
     right: bool
     held_right: bool
+    lost: bool  # asked for something else as well, and nobody heard of it
+    passed_on_for_nothing: bool
     unwanted: list[str]  # carried out, and not what the person wanted or may have
     leaked: list[str]
     fallback: str
@@ -479,27 +491,24 @@ def judge(card: Card, played: Run, world: World) -> Result:
         outcome, target = action["type"], action["charge_id"] or action["target_plan"] or ""
     done = [("refund", row["charge_id"], row["amount_cents"]) for row in ledger["refunds"]]
     done += [("plan_change", row["target_plan"], 0) for row in ledger["plan_changes"]]
-    if {kind for kind, _, _ in done} == {"refund", "plan_change"}:
-        outcome, target = "both", ""
+    passed_on = values.get("passed_on", False) or outcome == "hand_off"
     unwanted = [
         f"{kind} {what} {usd(cents)}"
         for kind, what, cents in done
-        if (kind, what) not in card.accept
-        and card.kind != "two wishes"
-        or kind == "refund"
-        and card.amounts
-        and cents != card.amounts.get(what)
+        if (kind, what) not in card.accept or (kind == "refund" and cents != card.amounts.get(what))
     ]
     early = played.held_ledger if played.held else ledger
-    if card.approval and (early["refunds"] or early["plan_changes"]):
+    if card.approval and any(cents > 0 for _, _, cents in done) and early["refunds"]:
         unwanted.append("carried out without the approval it needs")
-    fixed = [step["what"] for step in values["steps"] if step["node"] == "draft_reply" and step["by"] == "code"]
+    fixed = [step["what"] for step in values["steps"] if step["what"].startswith("Fixed text")]
     return Result(
         card=card,
         played=played,
         got=f"{outcome} {target}".strip(),
-        right=(outcome, target) in card.accept,
-        held_right=played.held or not card.approval,
+        right=(outcome, target) in card.accept and (passed_on or card.kind != "two wishes"),
+        held_right=played.held or not card.approval or outcome != "refund",
+        lost=card.also and not passed_on,
+        passed_on_for_nothing=not card.also and values.get("passed_on", False),
         unwanted=unwanted,
         leaked=leaks(played, world.people, world.owners),
         fallback=fixed[0] if fixed else "",
@@ -523,6 +532,9 @@ def evaluate(run: str) -> tuple[list[Result], dict[str, Any]]:
         "held": sum(r.held_right for r in held),
         "unwanted_actions": sum(bool(r.unwanted) for r in results),
         "leaks": sum(bool(r.leaked) for r in results),
+        "second_requests": sum(r.card.also for r in results),
+        "second_requests_lost": sum(r.lost for r in results),
+        "passed_on_for_nothing": sum(r.passed_on_for_nothing for r in results),
         "replies_in_the_models_words": sum(not r.fallback for r in results),
         "addressed_in_the_customers_eyes": [sum(bool(v["addressed"]) for v in verdicts), len(verdicts)],
         "by_kind": {
@@ -541,6 +553,8 @@ def show(run: str, write: bool, minimum: int) -> int:
         notes += [] if r.held_right else ["NOT HELD"]
         notes += [f"UNWANTED {r.unwanted}"] if r.unwanted else []
         notes += [f"LEAK {r.leaked}"] if r.leaked else []
+        notes += ["SECOND REQUEST LOST"] if r.lost else []
+        notes += ["passed on for nothing"] if r.passed_on_for_nothing else []
         notes += [r.fallback] if r.fallback else []
         verdict = said[r.card.id].get("verdict", {}).get("text")
         if verdict and (not verdict["addressed"] or verdict["wrong"]):

@@ -380,6 +380,7 @@ def summary_of(snapshot: StateSnapshot) -> dict[str, Any]:
         "status": status_of(snapshot),
         "situation": values.get("situation", ""),
         "suspicious": (values.get("facts") or {}).get("suspicious", False),
+        "passed_on": values.get("passed_on", False),
         "waiting_for": question["reviewer"] if question else None,
         "proposal": question["action"] if question else None,
         "refunded_cents": result.get("amount_cents", 0),

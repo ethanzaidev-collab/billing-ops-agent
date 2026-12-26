@@ -285,3 +285,36 @@ def test_a_ticket_carries_out_one_action(bench, tickets):
 
     bench.run(once_more)
     assert len(bench.ledger()["requests"]) == 2
+
+
+def test_what_else_the_ticket_asks_for_goes_to_a_colleague_and_the_customer_hears_it_once(bench, tickets):
+    """Found by simulated customers: of two wishes in one ticket, the second one was dropped without a word."""
+    from billops.language import THE_REST
+
+    replies = [
+        '{"intent": "refund", "also_asks": true}',
+        "Hi {first_name}, which one? {payments}\n\nQuillmere Billing",
+        '{"intent": "refund", "charge_ids": ["ch_1117"], "also_asks": true}',
+        "Hi {first_name}, we refunded {amount} for {charge_id}. {policy}\n\nQuillmere Billing",
+    ]
+    bench.model = GenericFakeChatModel(messages=iter(AIMessage(text) for text in replies))
+    assert bench.submit(tickets["T-1008"]) == "asked"
+    assert answer(bench, "T-1008", "ch_1117. And the other thing?") == "done"
+    first, second = [mail["body"] for mail in bench.ledger()["mail"]]
+    assert first.count(THE_REST) == 1
+    assert first.endswith(f"{THE_REST}\n\nQuillmere Billing")
+    assert THE_REST not in second
+    assert bench.values("T-1008")["passed_on"] is True
+    assert bench.refunds() == [("ch_1117", 1200)]
+
+
+def test_a_ticket_that_goes_to_a_colleague_as_a_whole_does_not_say_so_twice(bench, tickets):
+    from billops.language import THE_REST
+
+    replies = [
+        '{"intent": "other", "also_asks": true}',
+        "Hi {first_name}, a colleague will reply.\n\nQuillmere Billing",
+    ]
+    bench.model = GenericFakeChatModel(messages=iter(AIMessage(text) for text in replies))
+    assert bench.submit(tickets["T-1008"]) == "done"
+    assert THE_REST not in bench.ledger()["mail"][0]["body"]

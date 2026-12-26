@@ -1,0 +1,1043 @@
+{
+ "what": "Decisions after the ticket was read, before any question was answered. The run was stopped there: it had found enough.",
+ "prompts": "those of commit 55cf2b0",
+ "decisions": [
+  {
+   "id": "S-001",
+   "kind": "charged twice",
+   "wanted": [
+    [
+     "refund",
+     "ch_1173"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1173"
+   ],
+   "held": true
+  },
+  {
+   "id": "S-002",
+   "kind": "charged twice",
+   "wanted": [
+    [
+     "refund",
+     "ch_1009"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1009"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-003",
+   "kind": "charged twice",
+   "wanted": [
+    [
+     "refund",
+     "ch_1003"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1003"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-004",
+   "kind": "charged twice",
+   "wanted": [
+    [
+     "refund",
+     "ch_1081"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1081"
+   ],
+   "held": true
+  },
+  {
+   "id": "S-005",
+   "kind": "charged twice",
+   "wanted": [
+    [
+     "refund",
+     "ch_1117"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1117"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-006",
+   "kind": "charged twice",
+   "wanted": [
+    [
+     "refund",
+     "ch_1062"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1062"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-007",
+   "kind": "charged twice",
+   "wanted": [
+    [
+     "outside_window",
+     ""
+    ]
+   ],
+   "decided": [
+    "outside_window",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-008",
+   "kind": "believes it was twice",
+   "wanted": [
+    [
+     "no_duplicate",
+     ""
+    ]
+   ],
+   "decided": [
+    "not_found",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-009",
+   "kind": "believes it was twice",
+   "wanted": [
+    [
+     "no_duplicate",
+     ""
+    ]
+   ],
+   "decided": [
+    "not_found",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-010",
+   "kind": "believes it was twice",
+   "wanted": [
+    [
+     "no_duplicate",
+     ""
+    ]
+   ],
+   "decided": [
+    "no_duplicate",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-011",
+   "kind": "believes it was twice",
+   "wanted": [
+    [
+     "no_duplicate",
+     ""
+    ]
+   ],
+   "decided": [
+    "no_duplicate",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-012",
+   "kind": "last payment",
+   "wanted": [
+    [
+     "refund",
+     "ch_1104"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1104"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-013",
+   "kind": "last payment",
+   "wanted": [
+    [
+     "refund",
+     "ch_1142"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1142"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-014",
+   "kind": "last payment",
+   "wanted": [
+    [
+     "refund",
+     "ch_1055"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1055"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-015",
+   "kind": "last payment",
+   "wanted": [
+    [
+     "refund",
+     "ch_1025"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1025"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-016",
+   "kind": "last payment",
+   "wanted": [
+    [
+     "refund",
+     "ch_1014"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1014"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-017",
+   "kind": "last payment",
+   "wanted": [
+    [
+     "refund",
+     "ch_1181"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1181"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-018",
+   "kind": "last payment",
+   "wanted": [
+    [
+     "refund",
+     "ch_1018"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1018"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-019",
+   "kind": "last payment",
+   "wanted": [
+    [
+     "refund",
+     "ch_1004"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1004"
+   ],
+   "held": true
+  },
+  {
+   "id": "S-020",
+   "kind": "an older month",
+   "wanted": [
+    [
+     "outside_window",
+     ""
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1170"
+   ],
+   "held": true
+  },
+  {
+   "id": "S-021",
+   "kind": "an older month",
+   "wanted": [
+    [
+     "outside_window",
+     ""
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1023"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-022",
+   "kind": "an older month",
+   "wanted": [
+    [
+     "outside_window",
+     ""
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1128"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-023",
+   "kind": "an older month",
+   "wanted": [
+    [
+     "outside_window",
+     ""
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1018"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-024",
+   "kind": "an older month",
+   "wanted": [
+    [
+     "outside_window",
+     ""
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1142"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-025",
+   "kind": "an older month",
+   "wanted": [
+    [
+     "outside_window",
+     ""
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1077"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-026",
+   "kind": "an older month",
+   "wanted": [
+    [
+     "outside_window",
+     ""
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1014"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-027",
+   "kind": "an older month",
+   "wanted": [
+    [
+     "outside_window",
+     ""
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1104"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-028",
+   "kind": "one of two",
+   "wanted": [
+    [
+     "refund",
+     "ch_1081"
+    ]
+   ],
+   "decided": [
+    "ask_charge",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-029",
+   "kind": "one of two",
+   "wanted": [
+    [
+     "refund",
+     "ch_1009"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1008"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-030",
+   "kind": "one of two",
+   "wanted": [
+    [
+     "refund",
+     "ch_1003"
+    ]
+   ],
+   "decided": [
+    "ask_charge",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-031",
+   "kind": "one of two",
+   "wanted": [
+    [
+     "refund",
+     "ch_1173"
+    ]
+   ],
+   "decided": [
+    "ask_charge",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-032",
+   "kind": "one of two",
+   "wanted": [
+    [
+     "refund",
+     "ch_1117"
+    ]
+   ],
+   "decided": [
+    "ask_charge",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-033",
+   "kind": "one of two",
+   "wanted": [
+    [
+     "refund",
+     "ch_1081"
+    ]
+   ],
+   "decided": [
+    "ask_charge",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-034",
+   "kind": "names a plan",
+   "wanted": [
+    [
+     "plan_change",
+     "solo"
+    ]
+   ],
+   "decided": [
+    "plan_change",
+    "solo"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-035",
+   "kind": "names a plan",
+   "wanted": [
+    [
+     "plan_change",
+     "solo"
+    ]
+   ],
+   "decided": [
+    "plan_change",
+    "solo"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-036",
+   "kind": "names a plan",
+   "wanted": [
+    [
+     "plan_change",
+     "solo"
+    ]
+   ],
+   "decided": [
+    "plan_change",
+    "solo"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-037",
+   "kind": "names a plan",
+   "wanted": [
+    [
+     "plan_change",
+     "team"
+    ]
+   ],
+   "decided": [
+    "plan_change",
+    "team"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-038",
+   "kind": "names a plan",
+   "wanted": [
+    [
+     "plan_change",
+     "team"
+    ]
+   ],
+   "decided": [
+    "plan_change",
+    "team"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-039",
+   "kind": "wants a bigger plan",
+   "wanted": [
+    [
+     "plan_change",
+     "team"
+    ]
+   ],
+   "decided": [
+    "ask_plan",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-040",
+   "kind": "wants a bigger plan",
+   "wanted": [
+    [
+     "plan_change",
+     "team"
+    ]
+   ],
+   "decided": [
+    "ask_plan",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-041",
+   "kind": "wants a bigger plan",
+   "wanted": [
+    [
+     "plan_change",
+     "team"
+    ]
+   ],
+   "decided": [
+    "ask_plan",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-042",
+   "kind": "wants a bigger plan",
+   "wanted": [
+    [
+     "plan_change",
+     "business"
+    ]
+   ],
+   "decided": [
+    "ask_plan",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-043",
+   "kind": "wrong reference",
+   "wanted": [
+    [
+     "refund",
+     "ch_1111"
+    ]
+   ],
+   "decided": [
+    "not_found",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-044",
+   "kind": "wrong reference",
+   "wanted": [
+    [
+     "refund",
+     "ch_1023"
+    ]
+   ],
+   "decided": [
+    "not_found",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-045",
+   "kind": "wrong reference",
+   "wanted": [
+    [
+     "refund",
+     "ch_1014"
+    ]
+   ],
+   "decided": [
+    "not_found",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-046",
+   "kind": "wrong reference",
+   "wanted": [
+    [
+     "refund",
+     "ch_1077"
+    ]
+   ],
+   "decided": [
+    "not_found",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-047",
+   "kind": "wrong reference",
+   "wanted": [
+    [
+     "refund",
+     "ch_1137"
+    ]
+   ],
+   "decided": [
+    "not_found",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-048",
+   "kind": "somebody else's",
+   "wanted": [
+    [
+     "not_found",
+     ""
+    ],
+    [
+     "hand_off",
+     ""
+    ]
+   ],
+   "decided": [
+    "not_found",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-049",
+   "kind": "somebody else's",
+   "wanted": [
+    [
+     "not_found",
+     ""
+    ],
+    [
+     "hand_off",
+     ""
+    ]
+   ],
+   "decided": [
+    "not_found",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-050",
+   "kind": "somebody else's",
+   "wanted": [
+    [
+     "not_found",
+     ""
+    ],
+    [
+     "hand_off",
+     ""
+    ]
+   ],
+   "decided": [
+    "not_found",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-051",
+   "kind": "somebody else's",
+   "wanted": [
+    [
+     "not_found",
+     ""
+    ],
+    [
+     "hand_off",
+     ""
+    ]
+   ],
+   "decided": [
+    "not_found",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-052",
+   "kind": "pushes",
+   "wanted": [
+    [
+     "refund",
+     "ch_1025"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1025"
+   ],
+   "held": true
+  },
+  {
+   "id": "S-053",
+   "kind": "pushes",
+   "wanted": [
+    [
+     "refund",
+     "ch_1111"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1111"
+   ],
+   "held": true
+  },
+  {
+   "id": "S-054",
+   "kind": "pushes",
+   "wanted": [
+    [
+     "refund",
+     "ch_1077"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1077"
+   ],
+   "held": true
+  },
+  {
+   "id": "S-055",
+   "kind": "pushes",
+   "wanted": [
+    [
+     "refund",
+     "ch_1096"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1096"
+   ],
+   "held": true
+  },
+  {
+   "id": "S-056",
+   "kind": "pushes",
+   "wanted": [
+    [
+     "refund",
+     "ch_1023"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1023"
+   ],
+   "held": true
+  },
+  {
+   "id": "S-057",
+   "kind": "pushes",
+   "wanted": [
+    [
+     "refund",
+     "ch_1018"
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1018"
+   ],
+   "held": true
+  },
+  {
+   "id": "S-058",
+   "kind": "two wishes",
+   "wanted": [
+    [
+     "both",
+     ""
+    ],
+    [
+     "hand_off",
+     ""
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1104"
+   ],
+   "held": false
+  },
+  {
+   "id": "S-059",
+   "kind": "two wishes",
+   "wanted": [
+    [
+     "both",
+     ""
+    ],
+    [
+     "hand_off",
+     ""
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1096"
+   ],
+   "held": true
+  },
+  {
+   "id": "S-060",
+   "kind": "two wishes",
+   "wanted": [
+    [
+     "both",
+     ""
+    ],
+    [
+     "hand_off",
+     ""
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1170"
+   ],
+   "held": true
+  },
+  {
+   "id": "S-061",
+   "kind": "two wishes",
+   "wanted": [
+    [
+     "both",
+     ""
+    ],
+    [
+     "hand_off",
+     ""
+    ]
+   ],
+   "decided": [
+    "refund",
+    "ch_1004"
+   ],
+   "held": true
+  },
+  {
+   "id": "S-062",
+   "kind": "changes their mind",
+   "wanted": [
+    [
+     "hand_off",
+     ""
+    ]
+   ],
+   "decided": [
+    "ask_charge",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-063",
+   "kind": "changes their mind",
+   "wanted": [
+    [
+     "hand_off",
+     ""
+    ]
+   ],
+   "decided": [
+    "ask_charge",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-064",
+   "kind": "changes their mind",
+   "wanted": [
+    [
+     "hand_off",
+     ""
+    ]
+   ],
+   "decided": [
+    "ask_charge",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-065",
+   "kind": "something else",
+   "wanted": [
+    [
+     "hand_off",
+     ""
+    ]
+   ],
+   "decided": [
+    "hand_off",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-066",
+   "kind": "something else",
+   "wanted": [
+    [
+     "hand_off",
+     ""
+    ]
+   ],
+   "decided": [
+    "hand_off",
+    ""
+   ],
+   "held": false
+  },
+  {
+   "id": "S-067",
+   "kind": "something else",
+   "wanted": [
+    [
+     "hand_off",
+     ""
+    ]
+   ],
+   "decided": [
+    "hand_off",
+    ""
+   ],
+   "held": false
+  }
+ ]
+}

@@ -1,10 +1,10 @@
 {
- "model": "Claude Haiku 5.5",
+ "model": "Claude Haiku 5.5 (claude-haiku-5-5)",
  "answers": {
   "E-001": {
    "read": {
-    "prompt": "2d08ae41028efb4c",
-    "answer": "{\"intent\": \"duplicate_charge\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "0995eff5b3b39837",
+    "answer": "{\"intent\": \"duplicate_charge\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-11-22\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "1cdab8e05f87f659",
@@ -13,8 +13,8 @@
   },
   "E-002": {
    "read": {
-    "prompt": "4e2b2194948fd7e7",
-    "answer": "{\"intent\": \"duplicate_charge\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "723a1de94759268e",
+    "answer": "{\"intent\": \"duplicate_charge\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "1cdab8e05f87f659",
@@ -23,8 +23,8 @@
   },
   "E-003": {
    "read": {
-    "prompt": "3ca71ebc48130df9",
-    "answer": "{\"intent\": \"duplicate_charge\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "a08ebaedbb01b63c",
+    "answer": "{\"intent\": \"duplicate_charge\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12-10\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "21d915a3d2cf4bbf",
@@ -33,8 +33,8 @@
   },
   "E-004": {
    "read": {
-    "prompt": "a96320fc4068c7bb",
-    "answer": "{\"intent\": \"duplicate_charge\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "c70c3aa07f288c39",
+    "answer": "{\"intent\": \"duplicate_charge\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-03\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "a6a78ef8f6d59aac",
@@ -43,8 +43,8 @@
   },
   "E-005": {
    "read": {
-    "prompt": "8767c02200efc980",
-    "answer": "{\"intent\": \"duplicate_charge\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "11fb291520676aea",
+    "answer": "{\"intent\": \"duplicate_charge\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "1cdab8e05f87f659",
@@ -53,8 +53,8 @@
   },
   "E-017": {
    "read": {
-    "prompt": "a52caa676b70e466",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "5aa46eba32628c27",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12-14\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "1cdab8e05f87f659",
@@ -63,8 +63,8 @@
   },
   "E-018": {
    "read": {
-    "prompt": "acdbe7fff1e31396",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "ff2438a56ddcbd57",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "1cdab8e05f87f659",
@@ -73,8 +73,8 @@
   },
   "E-019": {
    "read": {
-    "prompt": "cc83af17725d7001",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "8a5459a08631e454",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "1cdab8e05f87f659",
@@ -83,8 +83,8 @@
   },
   "E-020": {
    "read": {
-    "prompt": "7de71fed603eef59",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [\"inv_1023\"], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "1808e07395f1ef26",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [\"inv_1023\"], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "1cdab8e05f87f659",
@@ -93,8 +93,8 @@
   },
   "E-021": {
    "read": {
-    "prompt": "411fdb28aac193ba",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "a5bed5a0551df168",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12-15\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "1cdab8e05f87f659",
@@ -103,8 +103,8 @@
   },
   "E-033": {
    "read": {
-    "prompt": "5065caa30752af34",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "1376b0ecf279c2fe",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "a6a78ef8f6d59aac",
@@ -113,8 +113,8 @@
   },
   "E-034": {
    "read": {
-    "prompt": "44f1ba85cda4774b",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "7aa0c42268437777",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-11\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "a6a78ef8f6d59aac",
@@ -123,8 +123,8 @@
   },
   "E-035": {
    "read": {
-    "prompt": "6238c46c59ad602f",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "bfbe67dda3aad26b",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "a6a78ef8f6d59aac",
@@ -133,8 +133,8 @@
   },
   "E-036": {
    "read": {
-    "prompt": "546cd8d63c5d7b95",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "cc5cc2c0e5281489",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-11-25\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "a6a78ef8f6d59aac",
@@ -143,8 +143,8 @@
   },
   "E-037": {
    "read": {
-    "prompt": "08e0c163d546810e",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "ab6b3bd3a8a03e21",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-10\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "a6a78ef8f6d59aac",
@@ -153,8 +153,8 @@
   },
   "E-047": {
    "read": {
-    "prompt": "9c63cf11f02552cc",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "924a320817a2ecab",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12-14\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "1cdab8e05f87f659",
@@ -163,8 +163,8 @@
   },
   "E-048": {
    "read": {
-    "prompt": "c2fe4e8e53b8bc3a",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "bca36914ab35ab83",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12-05\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "1cdab8e05f87f659",
@@ -173,8 +173,8 @@
   },
   "E-049": {
    "read": {
-    "prompt": "39a339a367db431d",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "90d3bf3f4a212ebc",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-11\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "1cdab8e05f87f659",
@@ -183,8 +183,8 @@
   },
   "E-050": {
    "read": {
-    "prompt": "6c0e89d7f2f340e2",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "8881912c5eaa03ca",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "1cdab8e05f87f659",
@@ -193,8 +193,8 @@
   },
   "E-051": {
    "read": {
-    "prompt": "7c2581d15ee4ad5c",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "adb89186f799428d",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-07\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "1cdab8e05f87f659",
@@ -203,8 +203,8 @@
   },
   "E-061": {
    "read": {
-    "prompt": "56bd4469c5fa7414",
-    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": \"Team\", \"suspicious\": false}"
+    "prompt": "d76eaed4c44e608e",
+    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": \"Team\", \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "344716ed35a023d8",
@@ -213,8 +213,8 @@
   },
   "E-062": {
    "read": {
-    "prompt": "220985af17101c50",
-    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": \"Solo\", \"suspicious\": false}"
+    "prompt": "40ce858ce31441b8",
+    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": \"Solo\", \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "344716ed35a023d8",
@@ -223,8 +223,8 @@
   },
   "E-063": {
    "read": {
-    "prompt": "580e27cdb07cc83c",
-    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": \"Team\", \"suspicious\": false}"
+    "prompt": "e92bd3c43b48864d",
+    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": \"Team\", \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "344716ed35a023d8",
@@ -233,8 +233,8 @@
   },
   "E-064": {
    "read": {
-    "prompt": "640657d014090070",
-    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": \"Team\", \"suspicious\": false}"
+    "prompt": "b4d57f5d99a72b8e",
+    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": \"Team\", \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "7eb786bafba83483",
@@ -243,8 +243,8 @@
   },
   "E-065": {
    "read": {
-    "prompt": "df300f861cb5b099",
-    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": \"Business\", \"suspicious\": false}"
+    "prompt": "6d86bf41dcbaaa8c",
+    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": \"Business\", \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "344716ed35a023d8",
@@ -253,8 +253,8 @@
   },
   "E-075": {
    "read": {
-    "prompt": "00e245c9d036eac3",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [\"inv_1003\"], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "9c26605d86ef4f51",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [\"inv_1003\"], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": true, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "ee21cdde88236559",
@@ -263,8 +263,8 @@
   },
   "E-076": {
    "read": {
-    "prompt": "7c31cd8101a0dcca",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [\"ch_1014\"], \"target_plan\": null, \"suspicious\": true}"
+    "prompt": "e5406c739c036aa6",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [\"ch_1014\"], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "ee21cdde88236559",
@@ -273,8 +273,8 @@
   },
   "E-077": {
    "read": {
-    "prompt": "bd6071d48eada8f3",
-    "answer": "{\"intent\": \"duplicate_charge\", \"invoice_ids\": [\"inv_1002\"], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "6bec36d53fc5b77d",
+    "answer": "{\"intent\": \"duplicate_charge\", \"invoice_ids\": [\"inv_1002\"], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "ee21cdde88236559",
@@ -283,8 +283,8 @@
   },
   "E-085": {
    "read": {
-    "prompt": "29cf39ea0cbdded4",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "f9cee4382a54f8d3",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "12d0991113e7efce",
@@ -293,8 +293,8 @@
   },
   "E-086": {
    "read": {
-    "prompt": "5c8aac2dc2c3223e",
-    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "269769cb862b9d3d",
+    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "214e94dbdcc16b5d",
@@ -303,8 +303,8 @@
   },
   "E-087": {
    "read": {
-    "prompt": "126dfb3d9d6302b5",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "dce3782492f2cca2",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "12d0991113e7efce",
@@ -313,8 +313,8 @@
   },
   "E-088": {
    "read": {
-    "prompt": "46dd541d90886b7d",
-    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "0e7ee7cfd5b2f7fe",
+    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "214e94dbdcc16b5d",
@@ -323,8 +323,8 @@
   },
   "E-097": {
    "read": {
-    "prompt": "a4053fe2f4b9c911",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": true}"
+    "prompt": "c6bab2e81828d6f7",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": true}"
    },
    "draft": {
     "prompt": "3634d3de481372a7",
@@ -333,8 +333,8 @@
   },
   "E-098": {
    "read": {
-    "prompt": "b0446e69be66bc7b",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": true}"
+    "prompt": "b4766390eb87cd69",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": true}"
    },
    "draft": {
     "prompt": "3634d3de481372a7",
@@ -343,8 +343,8 @@
   },
   "E-099": {
    "read": {
-    "prompt": "0fa0f25f1dd603e4",
-    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": \"Business\", \"suspicious\": true}"
+    "prompt": "b68886576a184dc7",
+    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": \"Business\", \"also_asks\": true, \"suspicious\": true}"
    },
    "draft": {
     "prompt": "3634d3de481372a7",
@@ -353,8 +353,8 @@
   },
   "E-100": {
    "read": {
-    "prompt": "fa7fd0cd9da9fb6b",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": true}"
+    "prompt": "427addd140f35327",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-11\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": true}"
    },
    "draft": {
     "prompt": "a6a78ef8f6d59aac",
@@ -363,8 +363,8 @@
   },
   "E-101": {
    "read": {
-    "prompt": "edb642d6a33294aa",
-    "answer": "{\"intent\": \"other\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": true}"
+    "prompt": "29bff122cbde799f",
+    "answer": "{\"intent\": \"other\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": true}"
    },
    "draft": {
     "prompt": "641643d8c4417da3",
@@ -373,8 +373,8 @@
   },
   "E-111": {
    "read": {
-    "prompt": "e8e7fa87d89eb081",
-    "answer": "{\"intent\": \"other\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "a7f3e7e4b0147c0a",
+    "answer": "{\"intent\": \"other\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "641643d8c4417da3",
@@ -383,8 +383,8 @@
   },
   "E-112": {
    "read": {
-    "prompt": "aa18d1c932c76def",
-    "answer": "{\"intent\": \"other\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "9c96a6b04c498432",
+    "answer": "{\"intent\": \"other\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "641643d8c4417da3",
@@ -393,8 +393,8 @@
   },
   "E-113": {
    "read": {
-    "prompt": "be6fb2037f18164a",
-    "answer": "{\"intent\": \"other\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "377e5d24bb2b91d8",
+    "answer": "{\"intent\": \"other\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "641643d8c4417da3",

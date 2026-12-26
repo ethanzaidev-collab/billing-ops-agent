@@ -79,6 +79,7 @@ class State(TypedDict, total=False):
     situation: str
     reply: str
     mails: int  # replies sent so far
+    passed_on: bool  # the ticket asked for something else as well, and a colleague has that part
     asked: dict[str, Any] | None  # what the last reply asked the customer, if anything
     answers: Annotated[list[dict[str, Any]], operator.add]  # what the customer answered, each with its question
     steps: Annotated[list[dict[str, Any]], operator.add]
@@ -213,6 +214,10 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
         # Only how many: which ones is the model's claim, and may belong to somebody else.
         named = [*facts.invoice_ids, *facts.charge_ids]
         basis = [f"Names {count(named, 'reference')}"] if named else []
+        if facts.paid_on:
+            basis.append(f"Says when it was paid: {', '.join(facts.paid_on)}")
+        if facts.also_asks and facts.intent != "other":
+            basis.append("Asks for something else as well")
         # The keyword rules are code, so what they notice is not put down to the model.
         by_rules = language.looks_like_orders(written)
         if new and not by_rules:
@@ -382,6 +387,10 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None) -> Compile
             # The money may have moved already. The customer hears about it whether or not the model is well.
             reply = language.fallback_reply(situation, values)
             line = step("draft_reply", "code", f"Fixed text used. {error}", **used(usage))
+        # One ticket carries out one thing. What else it asks for must not be lost, and the customer hears where it went.
+        if state["facts"].get("also_asks") and situation != "hand_off" and not state.get("passed_on"):
+            rest = step("draft_reply", "code", "The rest of the ticket goes to a colleague, and the reply says so")
+            return {"reply": language.with_the_rest(reply), "passed_on": True, "steps": [line, rest]}
         return {"reply": reply, "steps": [line]}
 
     async def send_reply(state: State) -> State:

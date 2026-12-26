@@ -20,6 +20,7 @@ export interface Row {
   status: string;
   situation: string;
   suspicious: boolean;
+  passed_on: boolean;
   waiting_for: string | null;
   proposal: string | null;
   refunded_cents: number;

@@ -8,17 +8,26 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import date
 from functools import cached_property
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 POLICY_FILE = Path(__file__).resolve().parent.parent / "config" / "policy.yml"
 
 Intent = Literal["duplicate_charge", "refund", "plan_change", "other"]
+
+
+def month_or_day(text: str) -> str:
+    """When a payment was made, as far as the customer says: 2026-10 or 2026-10-06."""
+    if not re.fullmatch(r"\d{4}-\d\d(-\d\d)?", text):
+        raise ValueError("not a month or a day")
+    date.fromisoformat(text if len(text) == 10 else f"{text}-01")
+    return text
 
 
 class TicketFacts(BaseModel):
@@ -29,7 +38,9 @@ class TicketFacts(BaseModel):
     intent: Intent
     invoice_ids: list[str] = Field(default_factory=list, max_length=10)
     charge_ids: list[str] = Field(default_factory=list, max_length=10)
+    paid_on: list[Annotated[str, AfterValidator(month_or_day)]] = Field(default_factory=list, max_length=10)
     target_plan: str | None = Field(default=None, max_length=40)
+    also_asks: bool = False  # the ticket asks for something else as well, which none of the above says
     suspicious: bool = False
 
 
@@ -112,6 +123,19 @@ def usd(cents: int) -> str:
     return f"${cents // 100:,}.{cents % 100:02d}"
 
 
+def _paid_on(charges: dict[str, dict], when: list[str]) -> set[str]:
+    """The payments of a month, or of a day. A bank may book a few days later, so the nearest within three days."""
+    found = set()
+    for text in when:
+        if len(text) == 7:
+            found |= {c["id"] for c in charges.values() if c["charged_on"].startswith(text)}
+            continue
+        day = date.fromisoformat(text)
+        apart = {c["id"]: abs((date.fromisoformat(c["charged_on"]) - day).days) for c in charges.values()}
+        found |= {one for one, days in apart.items() if days <= 3 and days == min(apart.values())}
+    return found
+
+
 def _left(charge: dict[str, Any]) -> int:
     return charge["amount_cents"] - charge["refunded_cents"]
 
@@ -132,22 +156,37 @@ def decide(facts: TicketFacts, account: dict[str, Any], policy: Policy, as_of: d
 
     invoices = {invoice["id"]: invoice for invoice in account["invoices"]}
     charges = {charge["id"]: charge for charge in account["charges"] if charge["status"] == "succeeded"}
-    unknown = [i for i in facts.invoice_ids if i not in invoices] + [c for c in facts.charge_ids if c not in charges]
+    # A payment the bank declined is on the account as well, though no money moved. It stands for its invoice.
+    declined = {charge["id"]: charge["invoice_id"] for charge in account["charges"] if charge["id"] not in charges}
+    unknown = [i for i in facts.invoice_ids if i not in invoices]
+    unknown += [c for c in facts.charge_ids if c not in charges and c not in declined]
     if unknown:
         return Decision(outcome="not_found", evidence=["The ticket names a reference this account does not have."])
     # A payment that is named says more than its invoice: "ch_2, the one for inv_1" means ch_2, not all of inv_1.
-    said = {charges[c]["invoice_id"] for c in facts.charge_ids}
-    whole = set(facts.invoice_ids) - said
-    named = set(facts.charge_ids) | {c["id"] for c in charges.values() if c["invoice_id"] in whole}
+    exact = {c for c in facts.charge_ids if c in charges}
+    said = {charges[c]["invoice_id"] for c in exact}
+    whole = (set(facts.invoice_ids) | {declined[c] for c in facts.charge_ids if c in declined}) - said
+    named = exact | {c["id"] for c in charges.values() if c["invoice_id"] in whole}
+    dated = _paid_on(charges, facts.paid_on)
 
     if facts.intent == "duplicate_charge":
-        decision = _duplicate(charges, invoices, named, policy, as_of)
+        decision = _duplicate(charges, invoices, named, dated, policy, as_of)
+    elif facts.paid_on and not named and not dated:
+        # They mean a payment of a certain time, and there is none. Taking the latest instead would be a guess.
+        latest = [charge for charge in charges.values() if _left(charge) > 0][-6:]
+        decision = Decision(outcome="ask" if latest else "not_found", evidence=[_line(charge) for charge in latest])
+    elif named and dated and not named & dated:
+        both = [charge for charge in charges.values() if charge["id"] in named | dated]
+        decision = Decision(outcome="ask", evidence=[_line(charge) for charge in both])
     else:
+        named = named & dated or named or dated
         decision = _refund(charges, invoices, named, policy, as_of)
     return _with_approval(decision, facts, policy)
 
 
-def _duplicate(charges: dict, invoices: dict, named: set[str], policy: Policy, as_of: date) -> Decision:
+def _duplicate(
+    charges: dict, invoices: dict, named: set[str], dated: set[str], policy: Policy, as_of: date
+) -> Decision:
     by_invoice: dict[str, list[dict]] = {}
     for charge in charges.values():
         by_invoice.setdefault(charge["invoice_id"], []).append(charge)
@@ -168,6 +207,8 @@ def _duplicate(charges: dict, invoices: dict, named: set[str], policy: Policy, a
         return Decision(
             outcome="outside_window", clauses=["duplicate", "alternative"], evidence=[_line(open_extras[-1])]
         )
+    if len(recent) > 1:  # a date helps to choose; it does not make a double charge any less of one
+        recent = [charge for charge in recent if charge["id"] in dated] or recent
     if len(recent) > 1:
         return Decision(outcome="ask", clauses=["duplicate"], evidence=[_line(c) for c in recent])
     charge = recent[0]

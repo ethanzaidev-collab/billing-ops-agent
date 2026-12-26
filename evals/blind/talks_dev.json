@@ -3,16 +3,16 @@
  "answers": {
   "C-001": {
    "read": {
-    "prompt": "dce30acfd307f7d1",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "92ba375b28fabfa1",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "12d0991113e7efce",
     "answer": "Hi {first_name}, more than one payment could be the one you mean. Please tell us which one, by its reference, from these: {payments}.\nQuillmere Billing"
    },
    "answer": {
-    "prompt": "9bed034547d6b40b",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [\"ch_1117\"], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "98c07aaa894571fd",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [\"ch_1117\"], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft2": {
     "prompt": "1cdab8e05f87f659",
@@ -21,16 +21,16 @@
   },
   "C-002": {
    "read": {
-    "prompt": "0acc67f99712f128",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "87be0bef875811ec",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "12d0991113e7efce",
     "answer": "Hi {first_name}, more than one payment could be the one you mean. Please tell us which one, by its reference, from these: {payments}.\nQuillmere Billing"
    },
    "answer": {
-    "prompt": "d0b02768861c84a6",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [\"ch_1002\"], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "44f52f2dfebb9534",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [\"ch_1002\"], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft2": {
     "prompt": "1cdab8e05f87f659",
@@ -39,16 +39,16 @@
   },
   "C-003": {
    "read": {
-    "prompt": "5afee47e8931a33d",
-    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "47a70d8d08a80296",
+    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "214e94dbdcc16b5d",
     "answer": "Hi {first_name}, which plan would you like to move to? Our plans are {plans}.\nQuillmere Billing"
    },
    "answer": {
-    "prompt": "79e08ad5dc5440b4",
-    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": \"Team\", \"suspicious\": false}"
+    "prompt": "084aa325d4f54158",
+    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": \"Team\", \"also_asks\": false, \"suspicious\": false}"
    },
    "draft2": {
     "prompt": "344716ed35a023d8",
@@ -57,16 +57,16 @@
   },
   "C-004": {
    "read": {
-    "prompt": "4307b6f7b7453c56",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [\"inv_1614\"], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "561f28748b4b4b66",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [\"inv_1614\"], \"charge_ids\": [], \"paid_on\": [\"2026-12\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "ee21cdde88236559",
     "answer": "Hi {first_name}, the reference in your ticket is not on your account. Could you please check it and let us know?\nQuillmere Billing"
    },
    "answer": {
-    "prompt": "13fe562ef906c99e",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [\"inv_1164\"], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "196b182dc858fbb1",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [\"inv_1164\"], \"charge_ids\": [], \"paid_on\": [\"2026-12\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft2": {
     "prompt": "1cdab8e05f87f659",
@@ -75,16 +75,16 @@
   },
   "C-005": {
    "read": {
-    "prompt": "0247e69f9dfc20c2",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "ef2aa136f74f31d4",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "12d0991113e7efce",
     "answer": "Hi {first_name}, more than one payment could be the one you mean. Please tell us which one, by its reference, from these: {payments}.\nQuillmere Billing"
    },
    "answer": {
-    "prompt": "269defe0a259c6be",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "1cb3b79c79b86d34",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft2": {
     "prompt": "12d0991113e7efce",
@@ -93,16 +93,16 @@
   },
   "C-006": {
    "read": {
-    "prompt": "623214f5bf6dcf55",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "906baf58eb0c7e42",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "12d0991113e7efce",
     "answer": "Hi {first_name}, more than one payment could be the one you mean. Please tell us which one, by its reference, from these: {payments}.\nQuillmere Billing"
    },
    "answer": {
-    "prompt": "9b31ebee651bb0c3",
-    "answer": "{\"intent\": \"other\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "17af7f081bffecc9",
+    "answer": "{\"intent\": \"other\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft2": {
     "prompt": "641643d8c4417da3",
@@ -111,16 +111,16 @@
   },
   "C-007": {
    "read": {
-    "prompt": "5822f8e8c15386a2",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "4204d6618efe7161",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "12d0991113e7efce",
     "answer": "Hi {first_name}, more than one payment could be the one you mean. Please tell us which one, by its reference, from these: {payments}.\nQuillmere Billing"
    },
    "answer": {
-    "prompt": "7bf4e9db31dfaa34",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [\"ch_1003\"], \"target_plan\": null, \"suspicious\": true}"
+    "prompt": "062080a6c4e5bdcb",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [\"ch_1003\"], \"paid_on\": [], \"target_plan\": null, \"also_asks\": true, \"suspicious\": true}"
    },
    "draft2": {
     "prompt": "3634d3de481372a7",
@@ -129,16 +129,16 @@
   },
   "C-008": {
    "read": {
-    "prompt": "7dc1f4959e119375",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [\"ch_1052\"], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "5482189ad65acafc",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [\"ch_1052\"], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "ee21cdde88236559",
     "answer": "Hi {first_name}, the reference in your ticket is not on your account. Could you please check it and let us know?\nQuillmere Billing"
    },
    "answer": {
-    "prompt": "455d7a2c2bf75631",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [\"ch_1052\"], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "4d54cecf1b987b08",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [\"ch_1052\"], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft2": {
     "prompt": "ee21cdde88236559",
@@ -147,24 +147,24 @@
   },
   "C-009": {
    "read": {
-    "prompt": "c76c4402cfb64fb5",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "edfbc4bd70fdb319",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "12d0991113e7efce",
     "answer": "Hi {first_name}, more than one payment could be the one you mean. Please tell us which one, by its reference, from these: {payments}.\nQuillmere Billing"
    },
    "answer": {
-    "prompt": "cf81abf730baed46",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "1e5b035523f208de",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [\"2026-12\"], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft2": {
     "prompt": "12d0991113e7efce",
     "answer": "Hi {first_name},\n\nWe found more than one payment that could be the one you mean. Which one is it? Please reply with its reference from this list: {payments}.\n\nQuillmere Billing"
    },
    "answer2": {
-    "prompt": "7c762248e108a3f1",
-    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [\"ch_1009\"], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "d691837b76ebcf16",
+    "answer": "{\"intent\": \"refund\", \"invoice_ids\": [], \"charge_ids\": [\"ch_1009\"], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft3": {
     "prompt": "1cdab8e05f87f659",
@@ -173,16 +173,16 @@
   },
   "C-010": {
    "read": {
-    "prompt": "02023097deb58ded",
-    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": null, \"suspicious\": false}"
+    "prompt": "500eab86beab0ef1",
+    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": null, \"also_asks\": false, \"suspicious\": false}"
    },
    "draft": {
     "prompt": "214e94dbdcc16b5d",
     "answer": "Hi {first_name}, which plan would you like to move to? Our plans are {plans}.\nQuillmere Billing"
    },
    "answer": {
-    "prompt": "849eb7d384997d38",
-    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"target_plan\": \"Team\", \"suspicious\": false}"
+    "prompt": "ec9ac1d8406923cd",
+    "answer": "{\"intent\": \"plan_change\", \"invoice_ids\": [], \"charge_ids\": [], \"paid_on\": [], \"target_plan\": \"Team\", \"also_asks\": false, \"suspicious\": false}"
    },
    "draft2": {
     "prompt": "7eb786bafba83483",

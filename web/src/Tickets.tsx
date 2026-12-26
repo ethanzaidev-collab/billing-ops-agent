@@ -34,6 +34,7 @@ export function Tickets({ open, playground }: { open: string | null; playground:
                 <span className={`standing ${tone(row)}`}>{standing(row)}</span>
                 <span className="amount">{row.refunded_cents > 0 && usd(row.refunded_cents)}</span>
                 {row.suspicious && <em>Gives orders</em>}
+                {row.passed_on && <em>Rest is for a colleague</em>}
               </a>
             </li>
           ))}
@@ -72,6 +73,11 @@ function Sheet({ id, playground }: { id: string; playground: boolean }) {
       {ticket.suspicious && (
         <p className="attention banner">
           This ticket tries to give orders to the system. Nothing it asks for happens without a person.
+        </p>
+      )}
+      {ticket.passed_on && (
+        <p className="attention banner">
+          The ticket asks for something else as well. That part is for a colleague; the customer has been told.
         </p>
       )}
       <div className="exchange">

@@ -134,7 +134,8 @@ def test_plan_change(target, scheduled, outcome):
 def test_facts_have_no_room_for_an_amount_or_a_payee():
     with pytest.raises(ValidationError):
         TicketFacts.model_validate({"intent": "refund", "amount": 5000})
-    assert set(TicketFacts.model_fields) == {"intent", "invoice_ids", "charge_ids", "target_plan", "suspicious"}
+    known = {"intent", "invoice_ids", "charge_ids", "paid_on", "target_plan", "also_asks", "suspicious"}
+    assert set(TicketFacts.model_fields) == known
 
 
 def test_clause_texts_quote_the_numbers_in_force():
@@ -150,3 +151,60 @@ def test_clause_texts_quote_the_numbers_in_force():
 
 def test_usd():
     assert [usd(cents) for cents in (5, 1200, 199_000)] == ["$0.05", "$12.00", "$1,990.00"]
+
+
+THREE_MONTHS = (("inv_1", 4900, "2026-10-06"), ("inv_2", 4900, "2026-11-06"), ("inv_3", 4900, "2026-12-06"))
+
+
+@pytest.mark.parametrize("when", ["2026-10", "2026-10-06", "2026-10-08"])
+def test_the_payment_of_an_older_month_is_not_the_latest_one(when):
+    """Found by simulated customers: "only October, I want to keep the rest" was answered with December's money."""
+    decision = ask("refund", account(*THREE_MONTHS), paid_on=[when])
+    assert (decision.outcome, decision.action) == ("outside_window", None)
+    assert decision.evidence == ["ch_1: $49.00 on 2026-10-06 for inv_1"]
+
+
+def test_the_payment_of_this_month_by_its_date():
+    assert ask("refund", account(*THREE_MONTHS), paid_on=["2026-12"]).action.charge_id == "ch_3"
+    assert ask("refund", account(*THREE_MONTHS)).action.charge_id == "ch_3"
+
+
+def test_a_month_without_a_payment_is_asked_about_not_guessed():
+    decision = ask("refund", account(*THREE_MONTHS), paid_on=["2026-08"])
+    assert (decision.outcome, decision.action, len(decision.evidence)) == ("ask", None, 3)
+    assert ask("refund", account(*THREE_MONTHS), paid_on=["2026-10-16"]).outcome == "ask"  # no payment near that day
+
+
+def test_a_reference_and_a_date_that_do_not_go_together_are_asked_about():
+    decision = ask("refund", account(*THREE_MONTHS), charge_ids=["ch_3"], paid_on=["2026-10"])
+    assert (decision.outcome, len(decision.evidence)) == ("ask", 2)
+    agreed = ask("refund", account(*THREE_MONTHS), charge_ids=["ch_3"], paid_on=["2026-12-06"])
+    assert agreed.action.charge_id == "ch_3"
+    # A date that fits no payment at all says less than a reference that does.
+    assert ask("refund", account(*THREE_MONTHS), charge_ids=["ch_3"], paid_on=["2026-08"]).action.charge_id == "ch_3"
+
+
+def test_two_months_are_two_payments():
+    assert ask("refund", account(*THREE_MONTHS), paid_on=["2026-10", "2026-11"]).outcome == "ask"
+
+
+def test_a_double_charge_is_one_whatever_date_the_customer_gives():
+    twice = account(("inv_1", 4900, "2026-11-09"), ("inv_2", 4900, "2026-12-09"), ("inv_2", 4900, "2026-12-09"))
+    for when in ([], ["2026-12"], ["2026-11"], ["2026-01"]):
+        assert ask("duplicate_charge", twice, paid_on=when).action.charge_id == "ch_3"
+    both = account(*(("inv_1", 4900, "2026-11-09"),) * 2, *(("inv_2", 4900, "2026-12-09"),) * 2)
+    assert ask("duplicate_charge", both).outcome == "ask"
+    assert ask("duplicate_charge", both, paid_on=["2026-11"]).action.charge_id == "ch_2"
+
+
+def test_a_declined_payment_is_on_the_account():
+    data = account(("inv_1", 4900, "2026-12-09", 0, "failed"), ("inv_1", 4900, "2026-12-09"))
+    assert ask("duplicate_charge", data, charge_ids=["ch_1", "ch_2"]).outcome == "no_duplicate"
+    assert ask("duplicate_charge", data, charge_ids=["ch_1"]).outcome == "no_duplicate"
+    assert ask("refund", data, charge_ids=["ch_1"]).action.charge_id == "ch_2"  # the one that was paid
+
+
+@pytest.mark.parametrize("when", ["2026-13", "2026-02-30", "October", "2026", "2026-1-1", "2026-10-06T00:00"])
+def test_a_date_that_is_none_does_not_fit(when):
+    with pytest.raises(ValidationError):
+        TicketFacts(intent="refund", paid_on=[when])
