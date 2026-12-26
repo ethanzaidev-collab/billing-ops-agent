@@ -272,6 +272,8 @@ python -m billops chatgpt login                       # opens the browser; you s
 LLM_PROVIDER=chatgpt python -m billops playground
 ```
 
+`python -m billops demo --live` plays the demo tickets with that model instead of the offline stand-in.
+
 This is OpenAI's Sign in with ChatGPT for open-source apps. The first sign-in registers this installation as an agent of your ChatGPT account, under the name Billing Ops Agent, and asks whether it may use your plan. After that, the tickets you send count against your plan, and no key is involved. `python -m billops chatgpt status`, `models` and `logout` do what they say.
 
 What the [terms of that sign-in](https://openai.com/policies/sign-in-with-chatgpt-terms/) mean here (`billops/chatgpt_plan.py`):
@@ -296,7 +298,7 @@ Set `BILLOPS_TEST_PG_DSN` to a PostgreSQL server where databases can be created,
 ## Known limits
 
 - **The API adapters have not met the real services.** Those for Claude and OpenAI models are written from the documentation and tested against a local server that answers in the documented format. In the blind evaluation the model answered in a session, not through an adapter. For the video, GPT-6.2 Sol was reached through the author's ChatGPT plan: 32 requests, and every ticket ended as it does offline. That shows the flow holds with a real model. It says nothing about how often that model is right, and it reported no token counts, so the costs on the page stayed empty.
-- **The sign-in with ChatGPT is tested against a stand-in** for OpenAI's services (`tests/test_chatgpt_plan.py`). The flow is the one that runs against the real service in the author's ask-your-database, from which it was adapted, but this app's own sign-in has not been through it yet. A plan reports no price, so the cost of a ticket stays "price not known".
+- **The sign-in with ChatGPT has met the real service once.** Its tests run against a stand-in for OpenAI's services (`tests/test_chatgpt_plan.py`). On 26 December 2026 the author signed in with it, and `python -m billops demo --live` played the eight demo tickets on his plan with GPT-6.2 Sol: 18 requests, every ticket ended as it does offline, and no reply had to be replaced by the fixed text. That is one account, one model and eight tickets. A plan reports tokens but no price, so the cost of a ticket stays "price not known".
 - **Offline mode is not an AI model.** A few keyword rules know the demo tickets and little else.
 - **Tickets that give orders are mostly noticed by the model.** The keyword rules caught 4 of the 14 in the evaluation set. A missed one is treated like any other ticket: paid within the policy, or not at all.
 - **The sender's address is believed.** It has to come from a mail system that rejects forged senders. Whoever can write as a customer can ask for that customer's refund, which then goes to the customer's own card.

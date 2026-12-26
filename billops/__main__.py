@@ -137,7 +137,8 @@ async def main(args: argparse.Namespace) -> None:
 def parse(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="python -m billops")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("demo", help="play the demo tickets from start to end, including a killed worker")
+    demo = commands.add_parser("demo", help="play the demo tickets from start to end, including a killed worker")
+    demo.add_argument("--live", action="store_true", help="with the model from the settings, not the offline stand-in")
     playground = commands.add_parser(
         "playground", help="everything in the browser, with fresh data and a worker to kill"
     )
@@ -189,7 +190,7 @@ def start(arguments: argparse.Namespace) -> None:
     if arguments.command == "demo":
         from billops.demo import play
 
-        sys.exit(play())
+        sys.exit(play(live=arguments.live))
     if arguments.command == "playground":
         from billops.playground import run
 
