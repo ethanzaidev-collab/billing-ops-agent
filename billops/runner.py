@@ -398,11 +398,8 @@ async def open_runner(settings: Settings | None = None) -> AsyncIterator[Runner]
         httpx.AsyncClient(base_url=settings.world_url, timeout=10) as client,
         open_store(settings.database) as store,
     ):
-        deps = Deps(
-            model=make_model(settings),
-            world=World(client),
-            policy=Policy.load(),
-            rota=Rota.load(),
-            price=Price.of(settings.model),
-        )
-        yield Runner(deps, store, Clock(), settings.lease_seconds, settings.demo_clock, settings.model)
+        model, name = make_model(settings), settings.model
+        if settings.provider == "chatgpt":
+            name = f"{getattr(model, 'model_name', '')} on a ChatGPT plan"  # no price: it is not billed by the token
+        deps = Deps(model=model, world=World(client), policy=Policy.load(), rota=Rota.load(), price=Price.of(name))
+        yield Runner(deps, store, Clock(), settings.lease_seconds, settings.demo_clock, name)

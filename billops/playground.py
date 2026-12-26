@@ -158,6 +158,8 @@ def run(home: Path, port: int, world_port: int) -> None:
             playground.start_worker()
             if runner.model_name == "offline-rules":
                 print("Offline mode: a few keyword rules stand in for the model. See .env.example for a real one.")
+            elif runner.model_name.endswith("ChatGPT plan"):
+                print(f"{runner.model_name}: every ticket you send here counts against your plan.")
             print(f"Open http://127.0.0.1:{port}" + ("" if PAGE.is_dir() else " (the page is not built, see README)"))
             app = create_app(runner, playground)
             app.state.runner = runner

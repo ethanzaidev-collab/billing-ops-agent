@@ -185,7 +185,9 @@ def test_prices():
     assert Price.of("claude-opus-5-6").cost(usage) == 6000  # 1,000 x $4 + 100 x $20 per million = $0.006
     assert Price.of("offline-rules").cost(usage) == 0
     assert Price.of("some-new-model").cost(usage) is None
-    assert all(Price.of(model).known for model in DEFAULT_MODELS.values())
+    # On a ChatGPT plan the account's own list decides the model, and nothing is billed by the token.
+    assert all(Price.of(model).known for provider, model in DEFAULT_MODELS.items() if provider != "chatgpt")
+    assert Price.of("gpt-6.2-sol on a ChatGPT plan").cost(usage) is None
 
 
 def test_nothing_is_traced_to_langsmith():

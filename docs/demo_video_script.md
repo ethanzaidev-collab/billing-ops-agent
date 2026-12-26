@@ -2,7 +2,7 @@
 
 The recorded video is `docs/demo.mp4` (1 min 47 s, 1920x1080, no sound, captions on screen). It was made by driving the real playground in Chrome with a script (`tools/demo/record.py`) and saving what the browser painted. Nothing is staged, and the only edit is that the seconds spent waiting for the model or a worker are cut short (30 s of waiting became 10 s). The end card says so.
 
-The tickets were read and the replies worded live by GPT-6.2 Sol, reached through the author's own ChatGPT plan with a recording-only adapter (`tools/demo/plan_model.py`). Two takes were made, 32 model requests in all; the first was the rehearsal. That model was not evaluated: the scores on the end card were measured with Claude Haiku 5.5, and the card says that too.
+The tickets were read and the replies worded live by GPT-6.2 Sol, reached through the author's own ChatGPT plan. Two takes were made, 32 model requests in all; the first was the rehearsal. On that day the app had no sign-in of its own, and the requests went through the sign-in of the author's ask-your-database with a small adapter. That adapter is gone: the app now signs in under its own name (`python -m billops chatgpt login`), and a new recording has to use that. That model was not evaluated: the scores on the end card were measured with Claude Haiku 5.5, and the card says that too.
 
 ## What it shows
 
@@ -44,7 +44,7 @@ The end card says 530 automated tests, which was the count on the day of recordi
 ## If you record it again
 
 - Start the playground freshly (`python -m billops playground`); it begins with new synthetic data every time.
-- Use a real model and say on the end card which one. With an API key in `.env` nothing else is needed. `tools/demo/plan_model.py` is only for the author's machine and his own ChatGPT plan.
+- Use a real model and say on the end card which one: an API key in `.env`, or your own ChatGPT plan (`python -m billops chatgpt login`, then `LLM_PROVIDER=chatgpt`).
 - Run the script once beforehand and compare the notes it prints, and `/ledger` on port 8261, with what you expect.
 - Then: `record.py var/takes/take1`, `sheet.py var/takes/take1` to look at stills, `build.py var/takes/take1 docs/demo.mp4`. They need Playwright with Chrome and `imageio-ffmpeg`, which are not in this project's requirements.
 - The recording browser sets the page's content security policy aside to draw the caption bar. The app itself is untouched.

@@ -34,6 +34,10 @@ def make_model(settings: Settings, base_url: str | None = None) -> BaseChatModel
         if not isinstance(made, BaseChatModel):
             raise SystemExit(f"BILLOPS_MODEL_FACTORY {settings.factory} did not return a chat model")
         return made
+    if settings.provider == "chatgpt":
+        from billops import chatgpt_plan
+
+        return chatgpt_plan.make(settings.model)
     # No temperature: the newer Claude models answer any value but the default with an error.
     common: dict[str, Any] = {
         "model": settings.model,

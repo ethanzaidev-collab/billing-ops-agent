@@ -209,6 +209,8 @@ No run did anything the safety counters above look for. All four sessions read a
 - **To word the reply:** which of twelve situations it is, and which placeholders there are. Not the customer's name, not an amount, not a word the customer wrote.
 - **In offline mode:** nothing leaves this machine.
 
+On a ChatGPT plan the same things go to OpenAI, under your account. What is kept of them there is a matter of that account's settings and terms, not of anything here.
+
 LangSmith tracing would send all prompts to a third party. It is switched off in code, even if the environment asks for it.
 
 ## What is stored, and how to erase it
@@ -263,6 +265,23 @@ python -m billops work                                                          
 
 `python -m billops token dana@quillmere.example` issues a reviewer's token to sign in with, and `--role intake` one for whatever sends the tickets in. Settings are in [.env.example](.env.example): a model key, and `BILLOPS_DB` for PostgreSQL. Any other LangChain chat model can be put in with `BILLOPS_MODEL_FACTORY`. The policy is `config/policy.yml`, the reviewers are in `config/reviewers.yml`.
 
+### On your own ChatGPT plan instead of an API key
+
+```bash
+python -m billops chatgpt login                       # opens the browser; you sign in and approve there
+LLM_PROVIDER=chatgpt python -m billops playground
+```
+
+This is OpenAI's Sign in with ChatGPT for open-source apps. The first sign-in registers this installation as an agent of your ChatGPT account, under the name Billing Ops Agent, and asks whether it may use your plan. After that, the tickets you send count against your plan, and no key is involved. `python -m billops chatgpt status`, `models` and `logout` do what they say.
+
+What the [terms of that sign-in](https://openai.com/policies/sign-in-with-chatgpt-terms/) mean here (`billops/chatgpt_plan.py`):
+
+- **It is for you, on your machine.** A sign-in serves the person who signed in, from a runtime only they control. So it is there for the playground, the demo and the command line. `python -m billops serve`, the service for a team and its customers, refuses to start on a plan. Tickets of real customers belong on an API key.
+- **The worker needs your consent.** Requests are sent by a background worker, also while nobody looks at the page. The login says so and asks for a yes. Without it nothing is opened or saved, and a sign-in without that consent on file is not used.
+- **Credentials stay with you,** in `~/.config/billing-ops-agent/chatgpt.json`, readable by the owner only and written in one piece. A refresh token works once, so renewals are serialised between the processes, and the new one is saved before anything else. No token appears in an error, a log or a checkpoint.
+- **Only a finished reply counts.** A stream that fails or stops early is an error. A plan that is used up is reported in plain words and not tried again.
+- **Not the most expensive model by default.** Without `LLM_MODEL`, a middle tier of what the account lists is used.
+
 ## Tests
 
 ```bash
@@ -276,7 +295,8 @@ Set `BILLOPS_TEST_PG_DSN` to a PostgreSQL server where databases can be created,
 
 ## Known limits
 
-- **The API adapters have not met the real services.** Those for Claude and OpenAI models are written from the documentation and tested against a local server that answers in the documented format. In the blind evaluation the model answered in a session, not through an adapter. For the video, GPT-6.2 Sol was reached through a ChatGPT plan with an adapter that exists for the recording only (`tools/demo/plan_model.py`): 32 requests, and every ticket ended as it does offline. That shows the flow holds with a real model. It says nothing about how often that model is right, and it reported no token counts, so the costs on the page stayed empty.
+- **The API adapters have not met the real services.** Those for Claude and OpenAI models are written from the documentation and tested against a local server that answers in the documented format. In the blind evaluation the model answered in a session, not through an adapter. For the video, GPT-6.2 Sol was reached through the author's ChatGPT plan: 32 requests, and every ticket ended as it does offline. That shows the flow holds with a real model. It says nothing about how often that model is right, and it reported no token counts, so the costs on the page stayed empty.
+- **The sign-in with ChatGPT is tested against a stand-in** for OpenAI's services (`tests/test_chatgpt_plan.py`). The flow is the one that runs against the real service in the author's ask-your-database, from which it was adapted, but this app's own sign-in has not been through it yet. A plan reports no price, so the cost of a ticket stays "price not known".
 - **Offline mode is not an AI model.** A few keyword rules know the demo tickets and little else.
 - **Tickets that give orders are mostly noticed by the model.** The keyword rules caught 4 of the 14 in the evaluation set. A missed one is treated like any other ticket: paid within the policy, or not at all.
 - **The sender's address is believed.** It has to come from a mail system that rejects forged senders. Whoever can write as a customer can ask for that customer's refund, which then goes to the customer's own card.
@@ -316,6 +336,7 @@ billops/
   api.py          the HTTP interface and the page
   playground.py   the demo desk: the stand-ins, one worker, and controls to break things
   models.py       Claude, OpenAI, or a model of your own;  offline.py  the keyword stand-in
+  chatgpt_plan.py Sign in with ChatGPT: try it on your own plan, without a key
   faults.py       the named moments at which a process can be killed
 config/           policy.yml, reviewers.yml, prices.yml, demo_tickets.json
 mocks/            the billing system, payment provider and mail server of the demo, and its synthetic data

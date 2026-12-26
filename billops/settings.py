@@ -7,7 +7,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_MODELS = {"anthropic": "claude-haiku-5-5", "openai": "gpt-6-luna", "offline": "offline-rules"}
+# For "chatgpt", a person's own ChatGPT plan, the model is chosen from what the account lists; see chatgpt_plan.py.
+DEFAULT_MODELS = {"anthropic": "claude-haiku-5-5", "openai": "gpt-6-luna", "chatgpt": "", "offline": "offline-rules"}
 
 
 def read_env_file(path: Path) -> dict[str, str]:
@@ -50,7 +51,7 @@ class Settings:
             )
         if provider not in DEFAULT_MODELS:
             raise SystemExit(f"LLM_PROVIDER must be one of {', '.join(DEFAULT_MODELS)}, not {provider!r}")
-        if provider != "offline" and not keys[provider]:
+        if provider not in ("offline", "chatgpt") and not keys[provider]:
             raise SystemExit(f"LLM_PROVIDER is {provider}, but {provider.upper()}_API_KEY is not set")
         return cls(
             database=env.get("BILLOPS_DB", cls.database),

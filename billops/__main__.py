@@ -146,6 +146,10 @@ def parse(argv: list[str]) -> argparse.Namespace:
     playground.add_argument(
         "--home", type=Path, default=Path("var/playground"), help="where the data goes; overwritten"
     )
+    plan = commands.add_parser(
+        "chatgpt", help="sign in to try the agent on your own ChatGPT plan: login, status, logout"
+    )
+    plan.add_argument("rest", nargs=argparse.REMAINDER)
     serve = commands.add_parser("serve", help="the HTTP interface, on this machine only")
     serve.add_argument("--port", type=int, default=8260)
     work = commands.add_parser("work", help="a worker; start as many as you like")
@@ -191,8 +195,20 @@ def start(arguments: argparse.Namespace) -> None:
 
         run(arguments.home, arguments.port, arguments.world_port)
         return
+    if arguments.command == "chatgpt":
+        from billops import chatgpt_plan
+
+        sys.exit(chatgpt_plan.main(arguments.rest))
     if arguments.command == "serve":
         import uvicorn
+
+        from billops.settings import Settings
+
+        if Settings.load().provider == "chatgpt":
+            sys.exit(
+                "A ChatGPT plan serves the person who signed in, on their own machine. This service is for a team and "
+                "its customers, so it does not start on one. Use an API key, or try the plan in the playground."
+            )
 
         from billops.api import create_app
 
