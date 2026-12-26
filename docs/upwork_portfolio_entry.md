@@ -30,9 +30,9 @@ AI agent for billing tickets: refunds, double charges, plan changes. Code comput
 
 ## Skills to tag
 
-AI Agent Development, LangChain, Python, Customer Support, FastAPI
+AI Agent Development, LangGraph, Python, Customer Support, FastAPI
 
-Pick the closest names the form offers. LangGraph may not be on its list; LangChain is the nearest.
+Pick the closest names the form offers. LangGraph is on its list (seen on 26 December 2026).
 
 ## Content, in this order
 
