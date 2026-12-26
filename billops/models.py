@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import math
 from dataclasses import dataclass
 from pathlib import Path
@@ -27,6 +28,12 @@ class ModelRefused(Exception):
 
 
 def make_model(settings: Settings, base_url: str | None = None) -> BaseChatModel:
+    if settings.factory:
+        module, _, name = settings.factory.partition(":")
+        made = getattr(importlib.import_module(module), name)(settings)
+        if not isinstance(made, BaseChatModel):
+            raise SystemExit(f"BILLOPS_MODEL_FACTORY {settings.factory} did not return a chat model")
+        return made
     # No temperature: the newer Claude models answer any value but the default with an error.
     common: dict[str, Any] = {
         "model": settings.model,

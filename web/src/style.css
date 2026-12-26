@@ -994,6 +994,30 @@ button.step:hover {
   gap: 0.5rem;
 }
 
+/* On a wide screen the bar, the list and the playground stay where they are while the page scrolls. */
+@media (min-width: 56.01rem) {
+  header {
+    position: sticky;
+    top: var(--top, 0px);
+    z-index: 5;
+  }
+  .index {
+    position: sticky;
+    top: calc(var(--top, 0px) + 3.5rem);
+    align-self: start;
+    max-height: calc(100vh - var(--top, 0px) - 3.5rem);
+    overflow-y: auto;
+  }
+}
+@media (min-width: 75.01rem) {
+  .outside {
+    position: sticky;
+    top: calc(var(--top, 0px) + 3.5rem);
+    align-self: start;
+    height: calc(100vh - var(--top, 0px) - 3.5rem);
+    overflow-y: auto;
+  }
+}
 @media (max-width: 75rem) {
   .desk.with-outside {
     grid-template-columns: minmax(0, 1fr);

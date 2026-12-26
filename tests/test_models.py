@@ -193,3 +193,32 @@ def test_nothing_is_traced_to_langsmith():
 
     assert os.environ["LANGSMITH_TRACING"] == "false"
     assert not tracing_is_enabled()
+
+
+def own_model(settings):
+    from billops.offline import OfflineModel
+
+    assert settings.provider == "custom"
+    return OfflineModel()
+
+
+def not_a_model(settings):
+    return "a string"
+
+
+def test_a_model_of_ones_own(monkeypatch, tmp_path):
+    from billops.offline import OfflineModel
+    from billops.settings import Settings
+
+    for name in ("LLM_PROVIDER", "ANTHROPIC_API_KEY", "OPENAI_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("BILLOPS_MODEL_FACTORY", "tests.test_models:own_model")
+    monkeypatch.setenv("LLM_MODEL", "house-model")
+    settings = Settings.load(tmp_path / "no.env")
+    assert (settings.provider, settings.model, settings.api_key) == ("custom", "house-model", "")
+    assert isinstance(make_model(settings), OfflineModel)
+    assert Price.of(settings.model).known is False if hasattr(Price.of(settings.model), "known") else True
+
+    monkeypatch.setenv("BILLOPS_MODEL_FACTORY", "tests.test_models:not_a_model")
+    with pytest.raises(SystemExit, match="did not return a chat model"):
+        make_model(Settings.load(tmp_path / "no.env"))

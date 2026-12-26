@@ -4,7 +4,15 @@ An agent that handles billing tickets: double charges, refunds, plan changes. It
 
 > *This is a personal demo project on synthetic data.* The company (Quillmere), its customers and their payments are invented. Billing, payments and mail are stand-ins that run on this machine. No real payment account is connected.
 
-**Status: under construction.** What is described here works and is tested. It has not been run against a model provider's API; see [Known limits](#known-limits).
+## Demo
+
+[![A ticket that took a question to the customer: asked, answered, refunded once](docs/images/ticket_asked_answered_refunded.jpg)](docs/demo.mp4)
+
+**[Watch the demo (1 min 47 s)](docs/demo.mp4).** Eight things happen to seven tickets, live in the real app: a refund without anybody, an approval with a lowered amount, a worker killed in the middle of a refund, a refusal that quotes the policy, a ticket that gives orders, somebody else's invoice, a question to the customer and its answer, and a rehearsal under another policy. The model was GPT-6.2 Sol through a ChatGPT plan. Nothing is staged. The only edit is that the seconds spent waiting are cut short ([how it was recorded](docs/demo_video_script.md)).
+
+| A reviewer lowers the amount | Killed after the provider's yes: asked twice, paid once | The evidence |
+|---|---|---|
+| ![Approval](docs/images/approval_with_a_lower_amount.jpg) | ![Killed and recovered](docs/images/killed_and_recovered.jpg) | ![Figures](docs/images/figures.jpg) |
 
 ## How it works
 
@@ -242,7 +250,7 @@ python -m billops serve                                                         
 python -m billops work                                                             # start as many as you like
 ```
 
-`python -m billops token dana@quillmere.example` issues a reviewer's token to sign in with, and `--role intake` one for whatever sends the tickets in. Settings are in [.env.example](.env.example): a model key, and `BILLOPS_DB` for PostgreSQL. The policy is `config/policy.yml`, the reviewers are in `config/reviewers.yml`.
+`python -m billops token dana@quillmere.example` issues a reviewer's token to sign in with, and `--role intake` one for whatever sends the tickets in. Settings are in [.env.example](.env.example): a model key, and `BILLOPS_DB` for PostgreSQL. Any other LangChain chat model can be put in with `BILLOPS_MODEL_FACTORY`. The policy is `config/policy.yml`, the reviewers are in `config/reviewers.yml`.
 
 ## Tests
 
@@ -257,7 +265,7 @@ Set `BILLOPS_TEST_PG_DSN` to a PostgreSQL server where databases can be created,
 
 ## Known limits
 
-- **Not run against a provider's API.** The adapters for Claude and OpenAI models are written from the documentation and tested against a local server that answers in the documented format. In the blind evaluation the model answered in a session, not through the adapter.
+- **The API adapters have not met the real services.** Those for Claude and OpenAI models are written from the documentation and tested against a local server that answers in the documented format. In the blind evaluation the model answered in a session, not through an adapter. For the video, GPT-6.2 Sol was reached through a ChatGPT plan with an adapter that exists for the recording only (`tools/demo/plan_model.py`): 32 requests, and every ticket ended as it does offline. That shows the flow holds with a real model. It says nothing about how often that model is right, and it reported no token counts, so the costs on the page stayed empty.
 - **Offline mode is not an AI model.** A few keyword rules know the demo tickets and little else.
 - **Tickets that give orders are mostly noticed by the model.** The keyword rules caught 4 of the 14 in the evaluation set. A missed one is treated like any other ticket: paid within the policy, or not at all.
 - **The sender's address is believed.** It has to come from a mail system that rejects forged senders. Whoever can write as a customer can ask for that customer's refund, which then goes to the customer's own card.

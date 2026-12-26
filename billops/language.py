@@ -265,6 +265,10 @@ def fill_in(draft: str, values: dict[str, str], situation: str) -> str:
         raise ModelMisbehaved("The draft contains a number, an amount or a link of its own")
     if claims := false_claims(draft, situation):
         raise ModelMisbehaved(f"The draft claims what is not known: {', '.join(claims)}")
+    # A value that brings its own quotation marks, such as a clause of the policy, needs no second pair around it.
+    for name, value in values.items():
+        if value.startswith('"'):
+            draft = re.sub(rf"[\"'“”‘’«»]\s*(\{{{name}\}})\s*[\"'“”‘’«»]", r"\1", draft)
     return re.sub(r"\{(\w+)\}", lambda match: values[match[1]], draft).strip()
 
 

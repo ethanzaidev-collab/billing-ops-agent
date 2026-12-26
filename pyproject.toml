@@ -9,3 +9,12 @@ ignore = ["E501"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.ruff.lint.per-file-ignores]
+# The recording scripts keep the compact style of the ones they were copied from.
+"tools/demo/record.py" = ["E701", "E702", "B905", "SIM105", "I001", "E401"]
+"tools/demo/build.py" = ["E701", "E702", "B905", "SIM105", "I001", "E401"]
+"tools/demo/sheet.py" = ["E701", "E702", "B905", "SIM105", "I001", "E401"]
+
+[tool.ruff.format]
+exclude = ["tools/demo/record.py", "tools/demo/build.py", "tools/demo/sheet.py"]

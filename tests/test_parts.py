@@ -246,3 +246,19 @@ def test_a_refund_that_was_not_made_is_never_announced(bench, tickets):
     [mail] = bench.ledger()["mail"]
     assert "we have refunded" not in mail["body"]
     assert "cannot refund" in mail["body"]
+
+
+def test_a_quoted_clause_gets_no_second_pair_of_quotation_marks():
+    """Some models put quotation marks round the placeholder for a clause, which brings its own."""
+    from billops import language
+
+    values = {"first_name": "Ada", "policy": '"A monthly payment can be refunded." (3.1 Monthly plans)'}
+    wanted = 'Hi Ada, our policy: "A monthly payment can be refunded." (3.1 Monthly plans) Yours'
+    for draft in (
+        "Hi {first_name}, our policy: “{policy}” Yours",
+        'Hi {first_name}, our policy: "{policy}" Yours',
+        "Hi {first_name}, our policy: {policy} Yours",
+    ):
+        assert language.fill_in(draft, values, "outside_window") == wanted
+    # A name in quotation marks is the model's own business and stays.
+    assert language.fill_in("Hi “{first_name}”, {policy}", values, "outside_window").startswith("Hi “Ada”")

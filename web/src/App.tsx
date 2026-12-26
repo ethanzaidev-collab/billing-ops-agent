@@ -68,6 +68,7 @@ function Desk({ session, person, signedOut }: { session: Session; person: string
               Offline mode, no real model
             </span>
           )}
+          {!session.offline && <span className="mode">Model: {session.model}</span>}
           <span>{name(person)}</span>
           <button className="quiet" onClick={signOut}>
             Sign out

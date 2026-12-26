@@ -27,6 +27,7 @@ class Settings:
     provider: str = "offline"
     model: str = "offline-rules"
     api_key: str = field(default="", repr=False)
+    factory: str = ""  # "module:function" that returns a chat model of your own; see BILLOPS_MODEL_FACTORY
     lease_seconds: float = 30.0
     demo_clock: bool = False
 
@@ -35,6 +36,18 @@ class Settings:
         env = {**read_env_file(env_file), **os.environ}
         keys = {name: env.get(f"{name.upper()}_API_KEY", "") for name in ("anthropic", "openai")}
         provider = env.get("LLM_PROVIDER") or next((name for name, key in keys.items() if key), "offline")
+        factory = env.get("BILLOPS_MODEL_FACTORY", "")
+        if factory:
+            # A model of the operator's own. Its name is whatever LLM_MODEL says, and its price is not known.
+            return cls(
+                database=env.get("BILLOPS_DB", cls.database),
+                world_url=env.get("WORLD_URL", cls.world_url),
+                provider="custom",
+                model=env.get("LLM_MODEL") or "custom",
+                factory=factory,
+                lease_seconds=float(env.get("BILLOPS_LEASE_SECONDS", cls.lease_seconds)),
+                demo_clock=env.get("BILLOPS_DEMO_CLOCK") == "1",
+            )
         if provider not in DEFAULT_MODELS:
             raise SystemExit(f"LLM_PROVIDER must be one of {', '.join(DEFAULT_MODELS)}, not {provider!r}")
         if provider != "offline" and not keys[provider]:
