@@ -18,9 +18,9 @@ AI Developer (personal demo project, built end to end)
 
 ## Description
 
-An AI agent that settles billing tickets: double charges, refunds, plan changes. The model only reads the ticket and words the reply; code works out every amount from the account and a written policy. Refunds above a limit wait for a person. A worker that crashes mid-refund is replaced by one that resumes: killed at 1,472 moments, every refund made exactly once. Blind tests with Claude: 67 of 67 simulated customers and 99 of 100 labelled tickets right at the first attempt. 652 automated tests in CI. Built on LangGraph. Personal demo, synthetic data.
+An AI agent that settles billing tickets: double charges, refunds, plan changes. The model only reads the ticket and words the reply; code works out every amount from the account and a written policy. Refunds above a limit wait for a person. A worker that crashes mid-refund is replaced by one that resumes: killed at 1,472 moments, every refund made exactly once. Blind tests with Claude: 67 of 67 simulated customers and 99 of 100 labelled tickets right at the first attempt. More than 650 automated tests in CI. Built on LangGraph. Personal demo, synthetic data.
 
-(555 characters, plain text)
+(565 characters, plain text)
 
 Shorter:
 
@@ -37,7 +37,7 @@ Pick the closest names the form offers.
 ## Content, in this order
 
 1. Cover image: `docs/images/ticket_asked_answered_refunded.jpg` (a ticket that was asked, answered and refunded once, with its ledger and the provider's record).
-2. Demo video: `docs/demo.mp4` (1 min 53 s, 6.5 MB, captions on screen, no sound). If the form does not take the file, put it on YouTube and add the link.
+2. Demo video: `docs/demo.mp4` (1 min 46 s, 6.2 MB, captions on screen, no sound). If the form does not take the file, put it on YouTube and add the link.
 3. `docs/images/approval_with_a_lower_amount.jpg`
 4. `docs/images/killed_and_recovered.jpg`
 5. `docs/images/figures.jpg`
@@ -55,7 +55,7 @@ Too long for the portfolio form. For a proposal, a cover letter or a profile tha
 
 **Solution.** I built an agent on LangGraph in which the model does two things only: it reads what the customer wants, and it words the reply. Everything about money is code: which charge, how much, whether it is in time, whether it needs approval. Refunds above a limit and tickets that try to give orders stop at an interrupt and wait for a reviewer, who can approve, lower the amount or reject; an approval nobody answers passes to the next person. When it is not clear which payment is meant, the agent asks the customer and carries on with the same ticket when the answer comes. Every step is checkpointed, so a worker that dies is replaced by another that resumes where it stopped, and each refund carries a key that the payment provider uses to refuse a second one. A reviewer can open any checkpoint of a finished ticket and run it again under another policy as a rehearsal that pays nothing.
 
-**Result.** The agent was killed at each of 1,472 moments of eight scenarios, on SQLite and PostgreSQL, and every run ended as the undisturbed one did, with each refund, plan change and mail exactly once. Every path to a refund was enumerated, and none gets past the approval. In blind runs with Claude Haiku 5.5, 67 of 67 customers played by another model got what they wanted or what the policy allows, and nothing was done that nobody wanted. An earlier round of these had shown that a request for one older month would be answered with the latest payment, which 150 hand-written cases had missed; it was fixed before. Of 100 held-out tickets labelled beforehand, 99 were right at the first attempt with the final prompts, and the last one after a correction to the policy code, with no wrong amount in any run. A model that answers with the worst it can, on 720 tickets, moved no money outside the policy. The method, the stored answers and the replay are in the repository, with 652 automated tests in CI. The demo video was recorded live with GPT-6.2 Sol, which was not part of the evaluation.
+**Result.** The agent was killed at each of 1,472 moments of eight scenarios, on SQLite and PostgreSQL, and every run ended as the undisturbed one did, with each refund, plan change and mail exactly once. Every path to a refund was enumerated, and none gets past the approval. In blind runs with Claude Haiku 5.5, 67 of 67 customers played by another model got what they wanted or what the policy allows, and nothing was done that nobody wanted. An earlier round of these had shown that a request for one older month would be answered with the latest payment, which 150 hand-written cases had missed; it was fixed before. Of 100 held-out tickets labelled beforehand, 99 were right at the first attempt with the final prompts, and the last one after a correction to the policy code, with no wrong amount in any run. A model that answers with the worst it can, on 720 tickets, moved no money outside the policy. The method, the stored answers and the replay are in the repository, with more than 650 automated tests in CI. The demo video was recorded live with GPT-6.2 Sol, which was not part of the evaluation.
 
 **Stack.** Python, LangGraph, FastAPI, SQLite and PostgreSQL, React and TypeScript, Playwright, Anthropic and OpenAI APIs.
 

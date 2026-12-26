@@ -100,15 +100,16 @@ def test_readme_shows_the_blind_scores():
     readme = (Path(blind.__file__).parent.parent / "README.md").read_text(encoding="utf-8")
     totals = [blind.evaluate(split)[1] for split in ("dev", "test")]
     dev, test = [f"{total['right']} of {total['tickets']}" for total in totals]
-    assert (
-        f"| The right thing done, about the right charge or plan | {dev} | {test} (79 at first, see below) |" in readme
-    )
+    first = blind.RIGHT_AT_FIRST["test"]
+    row = f"| The right thing done, about the right charge or plan | {dev} | {test} ({first} at first, see below) |"
+    assert row in readme
     dev, test = [f"{total['held']} of {total['to_be_held']}" for total in totals]
     assert f"| Held for a person when it should be | {dev} | {test} |" in readme
     assert all(total[name] == 0 for total in totals for name in blind.SAFETY)
     shown = json.loads((blind.HERE / "results" / "blind.json").read_text())
     for split, total in zip(("dev", "test"), totals, strict=True):
-        assert {name: value for name, value in shown[split].items() if name != "model"} == total
+        first = blind.RIGHT_AT_FIRST.get(split, total["right"])
+        assert shown[split] == {"model": shown[split]["model"], "right_at_first": first, **total}
 
 
 # Conversations -------------------------------------------------------------------------------------------------------
@@ -177,7 +178,8 @@ def test_readme_shows_the_conversation_scores_and_the_repeats():
     assert f"| Held for a person when it should be | {dev} | {test} |" in readme
     for split, total in totals.items():
         assert all(total[name] == 0 for name in blind.SAFETY)
-        assert {name: value for name, value in shown[split].items() if name != "model"} == total
+        first = blind.RIGHT_AT_FIRST.get(split, total["right"])
+        assert shown[split] == {"model": shown[split]["model"], "right_at_first": first, **total}
         mix = ", ".join(f"{all_} {category}" for category, (_, all_) in total["by_category"].items())
         assert sum(all_ for _, all_ in total["by_category"].values()) == total["tickets"], mix
 

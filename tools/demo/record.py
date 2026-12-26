@@ -218,7 +218,7 @@ async def main():
                 <p class="lead">Code works out the money. A person approves what is above the limit. A crash does not pay twice.</p>
                 <ul><li><b>1,472 kills</b> at every moment of a run, on SQLite and PostgreSQL: every refund exactly once</li>
                     <li><b>Every path</b> to a refund enumerated: none gets past the approval</li>
-                    <li><b>100 of 100</b> held-out tickets and conversations ended as labelled, in blind runs with Claude Haiku 5.5</li>
+                    <li><b>99 of 100</b> held-out tickets right at the first attempt, in blind runs with Claude Haiku 5.5</li>
                     <li>Built on LangGraph: checkpoints, interrupts, resume and time travel</li></ul>
                 <p class="link">github.com/ethanzaidev-collab/billing-ops-agent</p>
                 <p class="small">A personal demo on synthetic data; billing, payments and mail are local stand-ins. TESTS automated tests. Recorded live with MODEL, which the scores above were not measured with. Waiting for the model is shortened.</p>`.replace('TESTS', tests).replace('MODEL', model);

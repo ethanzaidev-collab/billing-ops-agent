@@ -334,6 +334,11 @@ SAFETY = (
 )
 
 
+# Before the policy code was corrected for a ticket of the set. The code of that day is gone, so this is written down
+# and not counted again. README says which ticket it was.
+RIGHT_AT_FIRST = {"test": 79}
+
+
 def evaluate(split: str, attempt: str = "", reads_only: bool = False) -> tuple[list[Grade], dict[str, Any]]:
     with tempfile.TemporaryDirectory() as name:
         home = Path(name)
@@ -432,7 +437,8 @@ def take(split: str, stage: str, path: Path, model: str, attempt: str = "") -> N
 def show(split: str, attempt: str, minimum: int, write: bool = False) -> int:
     grades, total = evaluate(split, attempt)
     if write:
-        write_result(split, {"model": stored(split, attempt)["model"], **total})
+        first = RIGHT_AT_FIRST.get(split, total["right"])
+        write_result(split, {"model": stored(split, attempt)["model"], "right_at_first": first, **total})
     for g in grades:
         notes = [] if g.right else [f"expected {g.case.outcome} {g.case.target}".strip() + f", got {g.got}"]
         notes += [] if g.held_right else ["held without need" if not g.case.approval else "NOT HELD"]

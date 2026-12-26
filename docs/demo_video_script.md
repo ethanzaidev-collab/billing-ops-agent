@@ -1,6 +1,8 @@
 # Demo video
 
-The recorded video is `docs/demo.mp4` (1 min 53 s, 1920x1080, no sound, captions on screen). It was made by driving the real playground in Chrome with a script (`tools/demo/record.py`) and saving what the browser painted. Nothing is staged, and the only edit is that the seconds spent waiting for the model or a worker are cut short (39 s of waiting became 10 s). The end card says so.
+The recorded video is `docs/demo.mp4` (1 min 46 s, 1920x1080, no sound, captions on screen). It was made by driving the real playground in Chrome with a script (`tools/demo/record.py`) and saving what the browser painted. Nothing is staged. The seconds spent waiting for the model or a worker are cut short (39 s of waiting became 10 s), and the end card says so.
+
+One thing was changed afterwards, on the same day. The film had a scene of 7 seconds with the page of figures, and it and the end card said that 100 of 100 held-out tickets ended as labelled. That is the score after a correction to the policy code; at the first attempt it was 99. The scene was cut out and the end card replaced by one that says 99. The rest is the recording as it was. `docs/images/figures.jpg` is a later picture of the same page, taken without a model.
 
 The tickets were read and the replies worded live by GPT-6.2 Sol on the author's own ChatGPT plan, through the app's sign-in (`python -m billops chatgpt login`, `LLM_PROVIDER=chatgpt`). The take that is the film made 16 model requests. That model was not evaluated: the scores on the end card were measured with Claude Haiku 5.5, and the card says that too.
 
@@ -21,8 +23,7 @@ Times are approximate.
 | 1:11 | *Refund for inv_1003*, an invoice of another customer | The tools only see the sender's own account, so it is not found. |
 | 1:17 | *December payment*: a question back. *The second one please.*: refunded $12.00 | Two payments could be meant. The agent asks, waits, and carries on with the same ticket. |
 | 1:31 | *Refund please* again: run under a 30-day window as a rehearsal | Run a finished ticket again under another policy: a rehearsal that pays nothing. |
-| 1:40 | Figures: blind scores and the kill table | Killed at every moment a run passes, on SQLite and PostgreSQL. Blind-tested on tickets it had never seen. |
-| 1:47 | End card | What the tests show, the repository, and how it was recorded |
+| 1:40 | End card | What the tests show, the repository, and how it was recorded |
 
 The column on the right of the screen is the playground: the payment provider's own record, and controls that a real installation does not have (send a demo ticket, kill the worker, move the clock, change seats).
 
@@ -41,7 +42,7 @@ No plan was changed, and 7 mails went out, all to the address on file of the tic
 
 The takes for the first film found something: this model put quotation marks round the placeholder of a policy clause, which brings its own, so replies showed two pairs. The reply is now put together without the second pair (`billops/language.py`, with a test).
 
-The end card says 566 automated tests, which was the count on the day of recording.
+The end card says 652 automated tests, which was the count when it was made. There are a few more since.
 
 ## If you record it again
 

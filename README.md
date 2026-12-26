@@ -8,7 +8,7 @@ An agent that handles billing tickets: double charges, refunds, plan changes. It
 
 [![A ticket that took a question to the customer: asked, answered, refunded once](docs/images/ticket_asked_answered_refunded.jpg)](docs/demo.mp4)
 
-**[Watch the demo (1 min 53 s)](docs/demo.mp4).** Eight things happen to seven tickets, live in the real app: a refund without anybody, an approval with a lowered amount, a worker killed in the middle of a refund, a refusal that quotes the policy, a ticket that gives orders, somebody else's invoice, a question to the customer and its answer, and a rehearsal under another policy. The model was GPT-6.2 Sol through a ChatGPT plan. Nothing is staged. The only edit is that the seconds spent waiting are cut short ([how it was recorded](docs/demo_video_script.md)).
+**[Watch the demo (1 min 46 s)](docs/demo.mp4).** Eight things happen to seven tickets, live in the real app: a refund without anybody, an approval with a lowered amount, a worker killed in the middle of a refund, a refusal that quotes the policy, a ticket that gives orders, somebody else's invoice, a question to the customer and its answer, and a rehearsal under another policy. The model was GPT-6.2 Sol through a ChatGPT plan. Nothing is staged. The seconds spent waiting are cut short, and the end card was replaced to correct a figure ([how it was recorded](docs/demo_video_script.md)).
 
 | A reviewer lowers the amount | Killed after the provider's yes: asked twice, paid once | The evidence |
 |---|---|---|
@@ -81,6 +81,7 @@ What it leaves to the application, and what is added here:
 | The payment provider forgets the key | Stripe keeps one for 24 hours and may then take the same request for a new refund; an approval or an outage can last longer. The key is therefore written into the refund as well, and before one is made the refunds of the payment are searched for it. |
 | The customer's bank is already taking the money back | A payment under dispute is not refunded on top. A person gets the ticket. |
 | A large refund goes out without approval | There is one way to `execute`, through `recheck`, and each of the two refuses an action that needs an approval and has none. A test puts the run behind every node in turn, with forged states, and nothing is carried out. |
+| What a reviewer held back goes out through a second ticket | Any further refund of a payment that was refunded in part waits for a person, however small it is. |
 | Somebody approves who may not | Who answers is known by their token; a request has no field for it. Only the reviewer the ticket is with can answer, and never the one who sent or filed it. Tokens are stored as hashes, and a reviewer taken off the list is out at once. |
 | An approval is altered, used twice or given by two people | It names a digest of the proposal it is for. The amount can be lowered, not raised. The first answer counts, and the database decides which one that is. |
 | An approval for one proposal is used for another | `execute` compares the digest the approval names with the action in front of it. Whenever the policy decides again, after an answer from the customer for one, the earlier approval is taken out of the state. |
@@ -112,6 +113,7 @@ Killing the agent at every moment there is, and reading the code again with an a
 - **"Only October, I want to keep the later months" was answered with December's money.** Eight of eight simulated customers who asked for the payment of an older month would have been refunded the latest one, because the model was never asked for a date. The 150 cases written by hand had all been right and did not contain this one. Now the model reads the date, the code looks the payment up by it, and asks when it finds none.
 - **A second request in the same mail was dropped.** Four of four simulated customers who wanted a refund and another plan heard nothing about the plan.
 - **A payment the bank had declined was called unknown** when a customer named it by its reference.
+- **A second ticket could collect what a reviewer had held back.** If the reviewer lowered a refund and the rest was below the limit, a customer who simply asked again got the rest without anybody looking. Every refund was within the policy, so none of the checks objected. The rest of a payment always waits for a person now.
 - **The model took a payment reference for a card number** in its replies, since nobody had told it what the placeholders stand for. No score showed that; reading the replies did.
 
 ## Results
@@ -407,7 +409,7 @@ evals/
   faults.py       kills the agent at every moment and compares the end
   sandbox.py      five tickets against a Stripe sandbox, and what Stripe says afterwards
   results/        what the README and the page quote
-tests/            652 tests; e2e/ plays the storyboard in Chrome
+tests/            more than 650 tests; e2e/ plays the storyboard in Chrome
 web/              the page (React, TypeScript, Vite); dist/ is the built copy the interface serves
 tools/demo/       the scripts the video was recorded with
 docs/             the video, stills, and how it was recorded

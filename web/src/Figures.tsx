@@ -134,15 +134,15 @@ export function Figures() {
           <h2>How often it is right</h2>
           <p className="lead">
             <strong>
-              {quality.blind.test.right + (quality.blind.talks_test?.right ?? 0)} of{" "}
+              {quality.blind.test.right_at_first + (quality.blind.talks_test?.right_at_first ?? 0)} of{" "}
               {quality.blind.test.tickets + (quality.blind.talks_test?.tickets ?? 0)}
             </strong>{" "}
-            held-out tickets ended as labelled
+            held-out tickets were right at the first attempt
           </p>
           <p>
             120 tickets with labels written beforehand, answered by {quality.blind.test.model} without seeing code or
-            labels, and replayed through this program. One of the held-out ones was wrong at first; the policy code was
-            corrected after it, so for that one the set is no longer unseen.
+            labels, and replayed through this program. After the one that was wrong, the policy code was corrected. The
+            tables show the same answers with today's code, and for that ticket the set is no longer unseen.
           </p>
           <Scores first={quality.blind.dev} second={quality.blind.test} />
           {quality.blind.talks_dev && quality.blind.talks_test && (

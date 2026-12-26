@@ -1,6 +1,7 @@
 {
  "dev": {
   "model": "Claude Haiku 5.5 (claude-haiku-5-5)",
+  "right_at_first": 40,
   "tickets": 40,
   "right": 40,
   "to_be_held": 9,
@@ -53,6 +54,7 @@
  },
  "test": {
   "model": "Claude Haiku 5.5 (claude-haiku-5-5)",
+  "right_at_first": 79,
   "tickets": 80,
   "right": 80,
   "to_be_held": 18,
@@ -105,6 +107,7 @@
  },
  "talks_test": {
   "model": "Claude Haiku 5.5 (claude-haiku-5-5)",
+  "right_at_first": 20,
   "tickets": 20,
   "right": 20,
   "to_be_held": 4,
@@ -157,6 +160,7 @@
  },
  "talks_dev": {
   "model": "Claude Haiku 5.5 (claude-haiku-5-5)",
+  "right_at_first": 10,
   "tickets": 10,
   "right": 10,
   "to_be_held": 1,

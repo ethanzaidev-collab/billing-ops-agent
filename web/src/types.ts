@@ -132,6 +132,7 @@ export interface Stats {
 export interface BlindScore {
   model: string;
   tickets: number;
+  right_at_first: number;
   right: number;
   to_be_held: number;
   held: number;
