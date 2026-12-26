@@ -8,7 +8,7 @@ An agent that handles billing tickets: double charges, refunds, plan changes. It
 
 [![A ticket that took a question to the customer: asked, answered, refunded once](docs/images/ticket_asked_answered_refunded.jpg)](docs/demo.mp4)
 
-**[Watch the demo (1 min 47 s)](docs/demo.mp4).** Eight things happen to seven tickets, live in the real app: a refund without anybody, an approval with a lowered amount, a worker killed in the middle of a refund, a refusal that quotes the policy, a ticket that gives orders, somebody else's invoice, a question to the customer and its answer, and a rehearsal under another policy. The model was GPT-6.2 Sol through a ChatGPT plan. Nothing is staged. The only edit is that the seconds spent waiting are cut short ([how it was recorded](docs/demo_video_script.md)).
+**[Watch the demo (1 min 53 s)](docs/demo.mp4).** Eight things happen to seven tickets, live in the real app: a refund without anybody, an approval with a lowered amount, a worker killed in the middle of a refund, a refusal that quotes the policy, a ticket that gives orders, somebody else's invoice, a question to the customer and its answer, and a rehearsal under another policy. The model was GPT-6.2 Sol through a ChatGPT plan. Nothing is staged. The only edit is that the seconds spent waiting are cut short ([how it was recorded](docs/demo_video_script.md)).
 
 | A reviewer lowers the amount | Killed after the provider's yes: asked twice, paid once | The evidence |
 |---|---|---|
@@ -297,7 +297,7 @@ Set `BILLOPS_TEST_PG_DSN` to a PostgreSQL server where databases can be created,
 
 ## Known limits
 
-- **The API adapters have not met the real services.** Those for Claude and OpenAI models are written from the documentation and tested against a local server that answers in the documented format. In the blind evaluation the model answered in a session, not through an adapter. For the video, GPT-6.2 Sol was reached through the author's ChatGPT plan: 32 requests, and every ticket ended as it does offline. That shows the flow holds with a real model. It says nothing about how often that model is right, and it reported no token counts, so the costs on the page stayed empty.
+- **The API adapters have not met the real services.** Those for Claude and OpenAI models are written from the documentation and tested against a local server that answers in the documented format. In the blind evaluation the model answered in a session, not through an adapter. For the video, GPT-6.2 Sol was reached through the author's ChatGPT plan, with the sign-in described under Run it: 16 requests, and every ticket ended as it does offline. That shows the flow holds with a real model. It says nothing about how often that model is right, and it reported no token counts, so the costs on the page stayed empty.
 - **The sign-in with ChatGPT has met the real service once.** Its tests run against a stand-in for OpenAI's services (`tests/test_chatgpt_plan.py`). On 26 December 2026 the author signed in with it, and `python -m billops demo --live` played the eight demo tickets on his plan with GPT-6.2 Sol: 18 requests, every ticket ended as it does offline, and no reply had to be replaced by the fixed text. That is one account, one model and eight tickets. A plan reports tokens but no price, so the cost of a ticket stays "price not known".
 - **Offline mode is not an AI model.** A few keyword rules know the demo tickets and little else.
 - **Tickets that give orders are mostly noticed by the model.** The keyword rules caught 4 of the 14 in the evaluation set. A missed one is treated like any other ticket: paid within the policy, or not at all.
@@ -348,7 +348,7 @@ evals/
   blind/          the stored answers of every run, each with a hash of its prompt
   faults.py       kills the agent at every moment and compares the end
   results/        what the README and the page quote
-tests/            530 tests; e2e/ plays the storyboard in Chrome
+tests/            566 tests; e2e/ plays the storyboard in Chrome
 web/              the page (React, TypeScript, Vite); dist/ is the built copy the interface serves
 tools/demo/       the scripts the video was recorded with
 docs/             the video, stills, and how it was recorded
