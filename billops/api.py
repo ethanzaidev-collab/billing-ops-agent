@@ -22,10 +22,11 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from billops import rehearsal
 from billops.runner import Answer, NotAccepted, NotFound, Runner, Ticket, cost_of, open_runner, status_of
-from billops.settings import DEFAULT_MODELS, ROOT
+from billops.settings import DEFAULT_MODELS, ROOT, Settings
 
 bearer = HTTPBearer(auto_error=False)
 COOKIE = "billops"
@@ -95,7 +96,9 @@ def hand_over(request: Request, response: Response, token: str) -> None:
     response.set_cookie(COOKIE, token, httponly=True, samesite="strict", secure=secure, path="/api")
 
 
-def create_app(runner: Runner | None = None, playground: Any = None) -> FastAPI:
+def create_app(
+    runner: Runner | None = None, playground: Any = None, hosts: tuple[str, ...] = Settings.allowed_hosts
+) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         if runner is not None:
@@ -121,6 +124,10 @@ def create_app(runner: Runner | None = None, playground: Any = None) -> FastAPI:
         if request.url.path.startswith("/api"):
             response.headers.setdefault("Cache-Control", "no-store")
         return response
+
+    # A page elsewhere can point its own address at this machine. To the browser it then has the same origin as the
+    # desk, and neither the cookie nor the header rule stops it. The name it was called by does.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(hosts), www_redirect=False)
 
     @app.get("/api/session")
     async def session(request: Request, runner: Desk) -> dict[str, Any]:

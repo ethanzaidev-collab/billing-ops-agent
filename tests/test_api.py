@@ -8,6 +8,7 @@ from fastapi.routing import APIRoute
 
 from billops.api import create_app
 from billops.playground import Playground
+from billops.settings import Settings
 from tests.conftest import REVIEWER, SECOND
 
 
@@ -22,7 +23,7 @@ def visit(bench, scenario, playground=None):
             "omar": await runner.issue_token(SECOND),
             "intake": await runner.issue_token("mail-gateway", "intake"),
         }
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://desk") as client:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://localhost") as client:
             return await scenario(
                 client, runner, {name: {"Authorization": f"Bearer {t}"} for name, t in tokens.items()}
             )
@@ -46,6 +47,23 @@ ROUTES = sorted(
 
 def test_the_walk_covers_the_interface():
     assert len(ROUTES) == 20
+
+
+def test_a_page_that_points_its_own_address_here_gets_nothing(bench, monkeypatch):
+    """DNS rebinding: such a page has the desk's own origin, so the playground would hand it a reviewer's cookie."""
+
+    async def scenario(client, runner, tokens):
+        order = {"json": {"person": REVIEWER}, "headers": {"X-Billops": "page"}}
+        for name in ("evil.example", "127.0.0.1.evil.example", "evil.example:8260", ""):
+            client.headers["Host"] = name
+            assert (await client.post("/api/playground/sign-in", **order)).status_code == 400
+            assert (await client.get("/api/health")).status_code == 400
+        client.headers["Host"] = "127.0.0.1:8260"
+        assert (await client.post("/api/playground/sign-in", **order)).status_code == 200
+
+    visit(bench, scenario, nothing_started())
+    monkeypatch.setenv("BILLOPS_ALLOWED_HOSTS", "desk.example, localhost")
+    assert Settings.load().allowed_hosts == ("desk.example", "localhost")
 
 
 def test_a_real_installation_has_no_playground():

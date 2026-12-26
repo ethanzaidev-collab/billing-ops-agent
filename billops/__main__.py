@@ -205,7 +205,8 @@ def start(arguments: argparse.Namespace) -> None:
 
         from billops.settings import Settings
 
-        if Settings.load().provider == "chatgpt":
+        settings = Settings.load()
+        if settings.provider == "chatgpt":
             sys.exit(
                 "A ChatGPT plan serves the person who signed in, on their own machine. This service is for a team and "
                 "its customers, so it does not start on one. Use an API key, or try the plan in the playground."
@@ -213,7 +214,7 @@ def start(arguments: argparse.Namespace) -> None:
 
         from billops.api import create_app
 
-        uvicorn.run(create_app(), host="127.0.0.1", port=arguments.port)
+        uvicorn.run(create_app(hosts=settings.allowed_hosts), host="127.0.0.1", port=arguments.port)
         return
     try:
         asyncio.run(main(arguments))
