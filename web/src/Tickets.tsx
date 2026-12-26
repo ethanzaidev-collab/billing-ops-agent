@@ -14,7 +14,7 @@ export function Tickets({ open, playground }: { open: string | null; playground:
         <h2>No tickets yet</h2>
         <p>
           {playground
-            ? "Send the first one from the column on the right."
+            ? "Start with one of those under \u201cSend a ticket\u201d."
             : "They appear here as soon as your mail system hands one in at /api/tickets."}
         </p>
       </div>
