@@ -1,6 +1,6 @@
 """Turn a take into an mp4: real timing everywhere except while the model is thinking, which is cut to a moment.
 
-    ~/upwork-portfolio/_video/.venv/bin/python tools/demo/build.py var/takes/take1 docs/demo.mp4
+    python tools/demo/build.py var/takes/take1 docs/demo.mp4
 """
 import json
 import subprocess

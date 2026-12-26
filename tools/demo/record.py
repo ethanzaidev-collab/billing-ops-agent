@@ -1,8 +1,8 @@
 """Record the demo: drive the real playground in Chrome and save every frame the browser paints, with timings.
 
     python -m billops playground                               # in another terminal, freshly started
-    ~/upwork-portfolio/_video/.venv/bin/python tools/demo/record.py var/takes/take1
-    ~/upwork-portfolio/_video/.venv/bin/python tools/demo/record.py var/takes/layout --layout   # first screens only
+    python tools/demo/record.py var/takes/take1
+    python tools/demo/record.py var/takes/layout --layout   # first screens only
 
 Nothing is staged: the script clicks and types as a person would. tools/demo/build.py shortens the waits for the model.
 """
